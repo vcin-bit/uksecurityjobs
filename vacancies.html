@@ -284,7 +284,7 @@ function renderJobs(jobs) {
           ${sourceBadge}
           ${job.licence_type ? `<span class="job-badge badge-blue">${job.licence_type}</span>` : ''}
           ${job.contract_type ? `<span class="job-badge badge-grey">${job.contract_type}</span>` : ''}
-          ${job.employers?.sia_acs ? '<span class="job-badge badge-green">SIA ACS</span>' : ''}
+          ${String(job.employers?.sia_acs || '').toLowerCase() === 'yes' ? '<span class="job-badge badge-green">SIA ACS</span>' : ''}
         </div>
       </div>
       <div style="text-align:right;flex-shrink:0">

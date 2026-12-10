@@ -140,7 +140,7 @@ function renderCards(jobs) {
     const employer = job.employers && job.employers.company_name
       ? esc(job.employers.company_name)
       : esc(job.company_name);
-    const acs = job.employers && job.employers.sia_acs
+    const acs = job.employers && String(job.employers.sia_acs || '').toLowerCase() === 'yes'
       ? `<span class="jc-acs" title="SIA Approved Contractor">ACS</span>` : '';
 
     return `<article class="jc">
