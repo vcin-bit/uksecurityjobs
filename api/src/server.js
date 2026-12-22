@@ -4,7 +4,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const cron = require('node-cron');
-const { runNudges, sendFinalWarnings, runRemoval } = require('./lib/nudges');
+const { runNudges } = require('./lib/nudges');
 const { runRegistrationDigest } = require('./lib/adminNotify');
 const { runIngestion } = require('./lib/jobIngestion');
 const { runLicenceCheck, runInvitePurge } = require('./lib/poolLicenceCheck');
@@ -316,26 +316,20 @@ cron.schedule('0 2 * * *', async () => {
   try { await runInvitePurge(); } catch (e) { console.error('[invitePurge] Cron error:', e.message); }
 }, { timezone: 'UTC' });
 
-// ── 09:00 UTC — nudge emails + removal + registration digest ─────────────────
-// Steps run in sequence so each result can be passed to the next.
+// ── 09:00 UTC — nudge emails + registration digest ───────────────────────────
 // Each step has its own try/catch so one failure does not stop the rest.
 //   1. runNudges:         24h and 72h reminder emails for incomplete profiles.
-//   2. sendFinalWarnings: day-7 final warning to candidates with no SIA licence.
-//   3. runRemoval:        day-14 deletion of accounts that ignored the warning.
-//                         Gated by REMOVAL_ENABLED=true (default: off — must be set explicitly).
-//   4. runRegistrationDigest: daily summary to admin, including enforcement counts.
+//   2. runLicenceReminders: licence expiry reminders.
+//   3. runRegistrationDigest: daily summary to admin.
+// sendFinalWarnings and runRemoval (lib/nudges.js) are deliberately not
+// scheduled: licence saving was broken from 26 October 2026, so candidates
+// without a licence must not be warned or removed for it.
 cron.schedule('0 9 * * *', async () => {
   try { await runNudges(); } catch (err) { console.error('[nudges] Cron job error:', err.message); }
 
-  let warningsSent = 0;
-  try { warningsSent = await sendFinalWarnings(); } catch (err) { console.error('[nudges] Final-warning error:', err.message); }
-
-  let removalResult = { removed: 0, wouldRemove: [], skipped: 0 };
-  try { removalResult = await runRemoval(); } catch (err) { console.error('[nudges] Removal error:', err.message); }
-
   try { await runLicenceReminders(); } catch (err) { console.error('[licenceReminders] Cron error:', err.message); }
 
-  try { await runRegistrationDigest({ warningsSent, removalResult }); } catch (err) { console.error('[adminNotify] Digest error:', err.message); }
+  try { await runRegistrationDigest(); } catch (err) { console.error('[adminNotify] Digest error:', err.message); }
 }, { timezone: 'UTC' });
 
 app.listen(PORT, () => {
