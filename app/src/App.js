@@ -346,6 +346,9 @@ function StepSIA({ data, onChange, onBack, onNext, isComplete }) {
     }
     const invalidLic = licences.find(l => l.number && l.number.replace(/\s/g,'').length !== 16);
     if (invalidLic) { alert('Please enter a valid 16-digit SIA licence number.'); return; }
+    if (licences.some(l => l.number?.trim() && !l.type)) { alert('Please choose your licence type.'); return; }
+    if (licences.some(l => l.type && !l.number?.trim())) { alert('Please enter the number for each licence you add.'); return; }
+    if (licences.some(l => l.number?.trim() && !(l.expiryMonth && l.expiryYear) && !l.expiry)) { alert('Please add the expiry date on your licence.'); return; }
     const mapped = licences.map(l => ({
       ...l,
       expiry: l.expiryYear && l.expiryMonth ? `${l.expiryYear}-${l.expiryMonth}-01` : l.expiry || ''
@@ -2177,7 +2180,16 @@ function ProfileBuilder() {
         try { await apiRequest('/api/sia', 'PUT', { licences: d.licences }, getToken);
           if (typeof window.fbq === 'function') window.fbq('trackCustom', 'LicenceSubmitted');
           gtagEvent('sia_licence_added');
-        } catch(e) { console.error("Failed to save SIA licences:", e.message); }
+        } catch(e) {
+          // Without a saved licence the rest of the profile can't be used, so
+          // take the candidate back to the licence step instead of carrying on.
+          console.error("Failed to save SIA licences:", e.message);
+          setCompletedSteps(prev => { const reverted = new Set(prev); reverted.delete('licences'); return reverted; });
+          setStep(1);
+          setSaving(false);
+          alert('Your SIA licence was not saved: ' + e.message + '\n\nPlease try again. If it keeps happening, email admin@uksecurityjobs.co.uk.');
+          return;
+        }
       }
       if (d.driving) {
         const dr = d.driving;

@@ -3,6 +3,7 @@ const router = express.Router();
 const { supabase, getClientForUser, encrypt, decrypt, auditLog } = require('../lib/supabase');
 const email = require('../lib/email');
 const { refreshBadge } = require('./candidates');
+const { parseLicences } = require('../lib/licences');
 
 // GET /api/sia
 router.get('/', async (req, res) => {
@@ -40,24 +41,30 @@ router.put('/', async (req, res) => {
     const { licences } = req.body;
     if (!Array.isArray(licences)) return res.status(400).json({ error: 'licences must be array' });
 
-    // Delete existing licences and re-insert (simplest upsert for small arrays)
-    await db.from('sia_licences').delete().eq('candidate_id', candidate.id);
+    const { rows, error: invalid } = parseLicences(licences);
+    if (invalid) return res.status(400).json({ error: invalid });
 
-    for (const lic of licences) {
-      if (!lic.licence_number && !lic.number) continue;
-      const num = lic.licence_number || lic.number;
-      const type = lic.licence_type || lic.type;
-      const expiry = lic.expiry_date || lic.expiry;
-      if (!num || !type) continue;
+    // Save the new licences before removing the old ones, so a failed save
+    // never leaves the candidate with nothing.
+    const { data: existing, error: existingError } = await db
+      .from('sia_licences').select('id').eq('candidate_id', candidate.id);
+    if (existingError) throw existingError;
 
-      const licence_number_encrypted = await encrypt(num);
-      await db.from('sia_licences').insert({
-        candidate_id: candidate.id,
-        licence_number_encrypted,
-        licence_type: type,
-        expiry_date: expiry || null,
-        verified: false
-      });
+    const newRows = await Promise.all(rows.map(async (row) => ({
+      candidate_id: candidate.id,
+      licence_number_encrypted: await encrypt(row.number),
+      licence_type: row.type,
+      expiry_date: row.expiry,
+      verified: false
+    })));
+
+    const { error: insertError } = await db.from('sia_licences').insert(newRows);
+    if (insertError) throw insertError;
+
+    if (existing.length > 0) {
+      const { error: deleteError } = await db
+        .from('sia_licences').delete().in('id', existing.map(l => l.id));
+      if (deleteError) throw deleteError;
     }
 
     await auditLog({ tableName: 'sia_licences', recordId: candidate.id, action: 'UPDATE', performedBy: req.userId, ipAddress: req.ip });
@@ -67,16 +74,13 @@ router.put('/', async (req, res) => {
     refreshBadge(db, candidate.id).catch(e => console.error('refreshBadge PUT /sia:', e));
 
     // Notify admin of new verification requests
-    if (licences.length > 0) {
-      const { data: personal } = await db.from('personal_details').select('first_name, last_name').eq('candidate_id', candidate.id).single();
-      const candidateName = personal ? `${personal.first_name || ''} ${personal.last_name || ''}`.trim() : 'Unknown';
-      const firstLicence = licences[0];
-      email.sendAdminSiaRequest({
-        candidateName,
-        licenceType: firstLicence.licence_type || firstLicence.type || 'Unknown',
-        licenceNumber: firstLicence.licence_number || firstLicence.number || 'Not provided',
-      }).catch(e => console.error('Admin SIA email failed:', e));
-    }
+    const { data: personal } = await db.from('personal_details').select('first_name, last_name').eq('candidate_id', candidate.id).maybeSingle();
+    const candidateName = personal ? `${personal.first_name || ''} ${personal.last_name || ''}`.trim() : 'Unknown';
+    email.sendAdminSiaRequest({
+      candidateName,
+      licenceType: rows[0].type,
+      licenceNumber: rows[0].number,
+    }).catch(e => console.error('Admin SIA email failed:', e));
 
     res.json({ success: true });
   } catch (err) {
