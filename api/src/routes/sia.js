@@ -78,8 +78,7 @@ router.put('/', async (req, res) => {
     const candidateName = personal ? `${personal.first_name || ''} ${personal.last_name || ''}`.trim() : 'Unknown';
     email.sendAdminSiaRequest({
       candidateName,
-      licenceType: rows[0].type,
-      licenceNumber: rows[0].number,
+      licences: rows,
     }).catch(e => console.error('Admin SIA email failed:', e));
 
     res.json({ success: true });

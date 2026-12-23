@@ -220,14 +220,20 @@ async function sendEmployerWelcome({ toEmail, companyName, contactName }) {
 }
 
 // ── 7. ADMIN — NEW SIA VERIFICATION REQUEST ──
-async function sendAdminSiaRequest({ candidateName, licenceType, licenceNumber }) {
+// Lists every licence in the save: each one has to be checked against the SIA register.
+async function sendAdminSiaRequest({ candidateName, licences }) {
   const adminEmail = process.env.ADMIN_EMAIL || 'admin@uksecurityjobs.co.uk';
+  const licenceRows = licences.map((l, i) => {
+    const label = licences.length > 1 ? `Licence ${i + 1}` : 'Licence';
+    return `
+      <div class="detail-row"><span class="detail-label">${label} Type</span><span class="detail-value">${l.type}</span></div>
+      <div class="detail-row"><span class="detail-label">${label} Number</span><span class="detail-value">${l.number}</span></div>
+      <div class="detail-row"><span class="detail-label">${label} Expiry</span><span class="detail-value">${escHtml(String(l.expiry || 'Not given'))}</span></div>`;
+  }).join('');
   const html = baseTemplate(`
     <h1>New SIA Verification Request</h1>
     <div style="background:#f8fafc;border-radius:8px;padding:1rem;margin:1rem 0;">
-      <div class="detail-row"><span class="detail-label">Candidate</span><span class="detail-value">${candidateName}</span></div>
-      <div class="detail-row"><span class="detail-label">Licence Type</span><span class="detail-value">${licenceType}</span></div>
-      <div class="detail-row"><span class="detail-label">Licence Number</span><span class="detail-value">${licenceNumber}</span></div>
+      <div class="detail-row"><span class="detail-label">Candidate</span><span class="detail-value">${safeName(candidateName) || 'Unknown'}</span></div>${licenceRows}
     </div>
     <a href="https://www.uksecurityjobs.co.uk/admin.html" class="btn" style="color:#ffffff;text-decoration:none;"><span style="color:#ffffff;text-decoration:none;">Go to Admin Panel →</span></a>
   `);
