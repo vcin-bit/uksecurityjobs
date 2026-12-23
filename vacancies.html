@@ -243,13 +243,21 @@ footer{background:#0b1222;padding:2.5rem 2rem;}
 const API = 'https://uksecurityjobs-api.onrender.com';
 let allJobs = [];
 
+// Job details are typed in by employers, so escape them before they go into the page.
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+}
+
 async function loadJobs() {
   try {
     const res = await fetch(`${API}/api/jobs/public`);
+    if (!res.ok) throw new Error(`jobs ${res.status}`);
     const data = await res.json();
     allJobs = data.jobs || [];
     renderJobs(allJobs);
   } catch(e) {
+    // The server already put the live jobs in the page: keep them.
+    if (document.getElementById('jobsList').dataset.serverList) return;
     document.getElementById('jobsList').innerHTML = '<div class="empty-state"><h2>No vacancies yet</h2><p>We are building our employer network. Register your profile now so you are ready when roles go live.</p><a href="https://app.uksecurityjobs.co.uk/sign-up" class="btn-primary">Register Free →</a></div>';
     document.getElementById('jobsCount').textContent = '';
   }
@@ -278,18 +286,18 @@ function renderJobs(jobs) {
       : '<span class="job-badge badge-grey">via Reed</span>';
     return `<div class="job-card">
       <div style="flex:1">
-        ${isDirect ? `<a href="/vacancies/${job.id}" class="job-title" style="text-decoration:none;color:inherit;">${job.title}</a>` : `<div class="job-title">${job.title}</div>`}
-        <div class="job-company">${companyName} &mdash; ${job.location || ''}</div>
+        ${isDirect ? `<a href="/vacancies/${job.id}" class="job-title" style="text-decoration:none;color:inherit;">${esc(job.title)}</a>` : `<div class="job-title">${esc(job.title)}</div>`}
+        <div class="job-company">${esc(companyName)} &mdash; ${esc(job.location)}</div>
         <div class="job-meta">
           ${sourceBadge}
-          ${job.licence_type ? `<span class="job-badge badge-blue">${job.licence_type}</span>` : ''}
-          ${job.contract_type ? `<span class="job-badge badge-grey">${job.contract_type}</span>` : ''}
+          ${job.licence_type ? `<span class="job-badge badge-blue">${esc(job.licence_type)}</span>` : ''}
+          ${job.contract_type ? `<span class="job-badge badge-grey">${esc(job.contract_type)}</span>` : ''}
           ${String(job.employers?.sia_acs || '').toLowerCase() === 'yes' ? '<span class="job-badge badge-green">SIA ACS</span>' : ''}
         </div>
       </div>
       <div style="text-align:right;flex-shrink:0">
         ${rate ? `<div class="job-rate">${rate}<span class="job-rate-sub">${rateType}</span></div>` : ''}
-        <a href="${applyUrl}" class="job-apply" ${applyAttrs}>${isDirect ? 'View job →' : 'Apply →'}</a>
+        <a href="${esc(applyUrl)}" class="job-apply" ${applyAttrs}>${isDirect ? 'View job →' : 'Apply →'}</a>
       </div>
     </div>`;
   }).join('');
