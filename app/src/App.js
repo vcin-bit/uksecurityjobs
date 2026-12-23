@@ -3969,6 +3969,7 @@ function EmployerSignUpPage() {
               <button className="btn-full" type="submit" disabled={loading}>{loading?'Creating account...':'Create Employer Account →'}</button>
             </form>
             <div className="auth-footer">Already registered? <a href="/sign-in">Sign in</a></div>
+            <div style={{marginTop:'1rem',paddingTop:'1rem',borderTop:'1px solid #e2e8f0',fontSize:'0.75rem',color:'#64748b',lineHeight:1.6,textAlign:'center'}}>UKSecurityJobs is run by Digital Software Group Ltd. Its director also runs Risk Secured Ltd, a security company that uses this site.</div>
           </> : <>
             <div className="auth-title">Verify your email</div>
             <div className="auth-sub">We sent a 6-digit code to {form.email}</div>
