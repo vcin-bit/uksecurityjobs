@@ -37,4 +37,25 @@ function parseLicences(licences) {
   return { rows };
 }
 
-module.exports = { parseLicences, LICENCE_TYPES };
+// Compares the saved licences with the ones just sent by the profile form.
+// A licence is unchanged only if its number, type and expiry month all match.
+// (The form asks for month and year only and always sends the 1st as the day.)
+// Returns { added } to insert and { removedIds } to delete.
+function diffLicences(saved, rows) {
+  const key = l => [l.number, l.type, (l.expiry || '').slice(0, 7)].join('|');
+  const unmatched = [...saved];
+  const added = [];
+  const seen = new Set();
+
+  for (const row of rows) {
+    if (seen.has(key(row))) continue; // same licence entered twice
+    seen.add(key(row));
+    const index = unmatched.findIndex(l => l.number && key(l) === key(row));
+    if (index === -1) added.push(row);
+    else unmatched.splice(index, 1);
+  }
+
+  return { added, removedIds: unmatched.map(l => l.id) };
+}
+
+module.exports = { parseLicences, diffLicences, LICENCE_TYPES };

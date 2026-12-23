@@ -3,7 +3,7 @@ const router = express.Router();
 const { supabase, getClientForUser, encrypt, decrypt, auditLog } = require('../lib/supabase');
 const email = require('../lib/email');
 const { refreshBadge } = require('./candidates');
-const { parseLicences } = require('../lib/licences');
+const { parseLicences, diffLicences } = require('../lib/licences');
 
 // GET /api/sia
 router.get('/', async (req, res) => {
@@ -44,42 +44,56 @@ router.put('/', async (req, res) => {
     const { rows, error: invalid } = parseLicences(licences);
     if (invalid) return res.status(400).json({ error: invalid });
 
-    // Save the new licences before removing the old ones, so a failed save
-    // never leaves the candidate with nothing.
+    // Licences that have not changed keep their row, so an SIA check already
+    // done on them is not lost when the candidate saves the page again.
     const { data: existing, error: existingError } = await db
-      .from('sia_licences').select('id').eq('candidate_id', candidate.id);
+      .from('sia_licences').select('id, licence_type, expiry_date, licence_number_encrypted')
+      .eq('candidate_id', candidate.id);
     if (existingError) throw existingError;
 
-    const newRows = await Promise.all(rows.map(async (row) => ({
-      candidate_id: candidate.id,
-      licence_number_encrypted: await encrypt(row.number),
-      licence_type: row.type,
-      expiry_date: row.expiry,
-      verified: false
+    const saved = await Promise.all(existing.map(async (lic) => ({
+      id: lic.id,
+      number: await decrypt(lic.licence_number_encrypted).catch(() => null),
+      type: lic.licence_type,
+      expiry: lic.expiry_date
     })));
+    const { added, removedIds } = diffLicences(saved, rows);
 
-    const { error: insertError } = await db.from('sia_licences').insert(newRows);
-    if (insertError) throw insertError;
+    // Save the new licences before removing the old ones, so a failed save
+    // never leaves the candidate with nothing.
+    if (added.length > 0) {
+      const newRows = await Promise.all(added.map(async (row) => ({
+        candidate_id: candidate.id,
+        licence_number_encrypted: await encrypt(row.number),
+        licence_type: row.type,
+        expiry_date: row.expiry,
+        verified: false
+      })));
+      const { error: insertError } = await db.from('sia_licences').insert(newRows);
+      if (insertError) throw insertError;
+    }
 
-    if (existing.length > 0) {
+    if (removedIds.length > 0) {
       const { error: deleteError } = await db
-        .from('sia_licences').delete().in('id', existing.map(l => l.id));
+        .from('sia_licences').delete().in('id', removedIds);
       if (deleteError) throw deleteError;
     }
 
     await auditLog({ tableName: 'sia_licences', recordId: candidate.id, action: 'UPDATE', performedBy: req.userId, ipAddress: req.ip });
 
-    // Recompute badge — all re-inserted licences are unverified, so badge will flip to false
-    // if the candidate held a verified licence before this PUT
+    // Recompute badge — new or changed licences are unverified, so the badge flips to
+    // false if no verified licence is left
     refreshBadge(db, candidate.id).catch(e => console.error('refreshBadge PUT /sia:', e));
 
     // Notify admin of new verification requests
-    const { data: personal } = await db.from('personal_details').select('first_name, last_name').eq('candidate_id', candidate.id).maybeSingle();
-    const candidateName = personal ? `${personal.first_name || ''} ${personal.last_name || ''}`.trim() : 'Unknown';
-    email.sendAdminSiaRequest({
-      candidateName,
-      licences: rows,
-    }).catch(e => console.error('Admin SIA email failed:', e));
+    if (added.length > 0) {
+      const { data: personal } = await db.from('personal_details').select('first_name, last_name').eq('candidate_id', candidate.id).maybeSingle();
+      const candidateName = personal ? `${personal.first_name || ''} ${personal.last_name || ''}`.trim() : 'Unknown';
+      email.sendAdminSiaRequest({
+        candidateName,
+        licences: added,
+      }).catch(e => console.error('Admin SIA email failed:', e));
+    }
 
     res.json({ success: true });
   } catch (err) {
