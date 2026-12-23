@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate, useNavigate, useSearchParams, u
 import { ClerkProvider, SignedIn, SignedOut, useUser, useClerk, useAuth, useSignUp, useSignIn } from '@clerk/clerk-react';
 import { apiRequest, startApiKeepAlive, getDiscoverability, updateDiscoverability, updateVisibilityRules, getPoolEmployers, getShortlist, sendInvite, getCandidateInvites, getInviteByToken, acceptInvite, declineInvite, getAcceptedInvites, recordOutcome, getPoolMemberships, leavePool, getPoolMembers, sendCallout, getCallouts, getCalloutDetail, closeCallout, getCalloutPublic, respondToCallout } from './api';
 import './styles.css';
+import { authErrorText, PASSWORD_HINT, SIGN_IN_RESET_MESSAGE } from './authErrors';
 
 startApiKeepAlive();
 
@@ -3741,7 +3742,7 @@ function SignUpPage() {
       });
       await signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
       setStep(2);
-    } catch(err) { setError(err.errors?.[0]?.message || 'Something went wrong. Please try again.'); }
+    } catch(err) { setError(authErrorText(err, 'Something went wrong. Please try again.')); }
     setLoading(false);
   };
 
@@ -3782,7 +3783,7 @@ function SignUpPage() {
         return;
       }
       navigate('/dashboard');
-    } catch(err) { setError(err.errors?.[0]?.message || 'Invalid code. Please try again.'); }
+    } catch(err) { setError(authErrorText(err, 'Invalid code. Please try again.')); }
     setLoading(false);
   };
 
@@ -3802,7 +3803,7 @@ function SignUpPage() {
                 <div className="field"><label className="field-label">Last Name</label><input className="f-input" type="text" required value={form.lastName} onChange={e=>setForm({...form,lastName:e.target.value})} placeholder="Smith"/></div>
               </div>
               <div className="field"><label className="field-label">Email Address</label><input className="f-input" type="email" required value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="your@email.com"/></div>
-              <div className="field"><label className="field-label">Password</label><input className="f-input" type="password" required value={form.password} onChange={e=>setForm({...form,password:e.target.value})} placeholder="Min. 8 characters"/></div>
+              <div className="field"><label className="field-label">Password</label><input className="f-input" type="password" required value={form.password} onChange={e=>setForm({...form,password:e.target.value})} placeholder="Min. 8 characters"/><div style={{fontSize:'0.75rem',color:'#64748b',marginTop:'0.35rem'}}>{PASSWORD_HINT}</div></div>
               <div className="field" style={{marginTop:'0.5rem'}}>
                 <div style={{background:'#f0f9ff',border: form.gdprConsent ? '1.5px solid #1a52a8' : '1.5px solid #bae6fd',borderRadius:'8px',padding:'0.875rem',display:'flex',alignItems:'flex-start',gap:'0.75rem',cursor:'pointer'}} onClick={()=>setForm({...form,gdprConsent:!form.gdprConsent})}>
                   <div style={{width:'20px',height:'20px',flexShrink:0,marginTop:'1px',border:'2px solid',borderColor:form.gdprConsent?'#1a52a8':'#94a3b8',borderRadius:'4px',background:form.gdprConsent?'#1a52a8':'#fff',display:'flex',alignItems:'center',justifyContent:'center'}}>
@@ -3862,10 +3863,10 @@ function SignInPage() {
         await signIn.prepareSecondFactor({ strategy: 'email_code' });
         setStep(2);
       } else {
-        setError('Unable to complete sign-in. Please try again.');
+        setError(SIGN_IN_RESET_MESSAGE);
       }
     } catch(err) {
-      setError(err.errors?.[0]?.message || 'Invalid email or password.');
+      setError(authErrorText(err, 'Invalid email or password.', { signingIn: true }));
     }
     setLoading(false);
   };
@@ -3876,7 +3877,7 @@ function SignInPage() {
       const result = await signIn.attemptSecondFactor({ strategy: 'email_code', code });
       await setActive({ session: result.createdSessionId });
     } catch(err) {
-      setError(err.errors?.[0]?.message || 'Invalid code. Please try again.');
+      setError(authErrorText(err, 'Invalid code. Please try again.'));
       setLoading(false);
     }
   };
@@ -3935,7 +3936,7 @@ function EmployerSignUpPage() {
       });
       await signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
       setStep(2);
-    } catch(err) { setError(err.errors?.[0]?.message || 'Something went wrong.'); }
+    } catch(err) { setError(authErrorText(err, 'Something went wrong.')); }
     setLoading(false);
   };
 
@@ -3945,7 +3946,7 @@ function EmployerSignUpPage() {
       const result = await signUp.attemptEmailAddressVerification({ code });
       await setActive({ session: result.createdSessionId });
       navigate('/employer');
-    } catch(err) { setError(err.errors?.[0]?.message || 'Invalid code.'); }
+    } catch(err) { setError(authErrorText(err, 'Invalid code.')); }
     setLoading(false);
   };
 
@@ -3965,7 +3966,7 @@ function EmployerSignUpPage() {
                 <div className="field"><label className="field-label">Last Name</label><input className="f-input" type="text" required value={form.lastName} onChange={e=>setForm({...form,lastName:e.target.value})} placeholder="Smith"/></div>
               </div>
               <div className="field"><label className="field-label">Work Email</label><input className="f-input" type="email" required value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="you@company.com"/></div>
-              <div className="field"><label className="field-label">Password</label><input className="f-input" type="password" required value={form.password} onChange={e=>setForm({...form,password:e.target.value})} placeholder="Min. 8 characters"/></div>
+              <div className="field"><label className="field-label">Password</label><input className="f-input" type="password" required value={form.password} onChange={e=>setForm({...form,password:e.target.value})} placeholder="Min. 8 characters"/><div style={{fontSize:'0.75rem',color:'#64748b',marginTop:'0.35rem'}}>{PASSWORD_HINT}</div></div>
               <button className="btn-full" type="submit" disabled={loading}>{loading?'Creating account...':'Create Employer Account →'}</button>
             </form>
             <div className="auth-footer">Already registered? <a href="/sign-in">Sign in</a></div>
@@ -4003,7 +4004,7 @@ function ForgotPasswordPage() {
       await signIn.create({ strategy: 'reset_password_email_code', identifier: email });
       setStep(2);
     } catch(err) {
-      setError(err.errors?.[0]?.longMessage || err.errors?.[0]?.message || 'Could not send reset code. Check your email address.');
+      setError(authErrorText(err, 'Could not send reset code. Check your email address.'));
     }
     setLoading(false);
   };
@@ -4021,7 +4022,7 @@ function ForgotPasswordPage() {
         setError('Could not complete the password reset. Please try again.');
       }
     } catch(err) {
-      setError(err.errors?.[0]?.longMessage || err.errors?.[0]?.message || 'Invalid code or password too weak.');
+      setError(authErrorText(err, 'Invalid code or password too weak.'));
     }
     setLoading(false);
   };
@@ -4047,7 +4048,7 @@ function ForgotPasswordPage() {
             <form className="auth-form" onSubmit={resetPassword}>
               {error && <div className="auth-error">{error}</div>}
               <div className="field"><label className="field-label">Reset Code</label><input className="f-input" type="text" required value={code} onChange={e=>setCode(e.target.value)} placeholder="000000" style={{textAlign:'center',fontSize:'1.5rem',letterSpacing:'0.4em'}} maxLength={6}/></div>
-              <div className="field"><label className="field-label">New Password</label><input className="f-input" type="password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Min. 8 characters"/></div>
+              <div className="field"><label className="field-label">New Password</label><input className="f-input" type="password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Min. 8 characters"/><div style={{fontSize:'0.75rem',color:'#64748b',marginTop:'0.35rem'}}>{PASSWORD_HINT}</div></div>
               <button className="btn-full" type="submit" disabled={loading}>{loading?'Resetting...':'Reset Password →'}</button>
             </form>
           </>}
