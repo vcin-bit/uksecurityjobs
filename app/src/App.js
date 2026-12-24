@@ -2938,6 +2938,81 @@ function CandidateApplications({ getToken }) {
 }
 
 // ── AVAILABILITY WIDGET ──
+// ── Share with a workmate + member offers opt-in ─────────────────────────────
+// Sharing uses the phone's own share menu, so we never collect the workmate's
+// details. The offers box is off unless the officer ticks it (PECR consent).
+const WORKMATE_LINK = 'https://app.uksecurityjobs.co.uk/sign-up?utm_source=workmate&utm_medium=share';
+
+function ShareAndOffersCard({ getToken }) {
+  const [copied, setCopied]   = useState(false);
+  const [showLink, setShowLink] = useState(false);
+  const [offers, setOffers]   = useState(null); // null = not loaded yet
+  const [saving, setSaving]   = useState(false);
+  const [error, setError]     = useState('');
+
+  useEffect(() => {
+    apiRequest('/api/candidates/me', 'GET', null, getToken)
+      .then(d => { if (d.candidate) setOffers(Boolean(d.candidate.member_offers_opt_in)); })
+      .catch(() => {});
+  }, []);
+
+  const share = async () => {
+    gtagEvent('share_with_workmate');
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'UK Security Jobs',
+          text: "I'm on UK Security Jobs. It's free for security officers to join.",
+          url: WORKMATE_LINK,
+        });
+        return;
+      } catch (e) {
+        if (e.name === 'AbortError') return; // they closed the share menu
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(WORKMATE_LINK);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 3000);
+    } catch {
+      setShowLink(true);
+    }
+  };
+
+  const toggleOffers = async (val) => {
+    setSaving(true); setError('');
+    try {
+      await apiRequest('/api/candidates/me/member-offers', 'PATCH', { opt_in: val }, getToken);
+      setOffers(val);
+    } catch {
+      setError('That did not save. Please try again.');
+    }
+    setSaving(false);
+  };
+
+  return (
+    <div className="dash-card" style={{marginBottom:'1.5rem'}}>
+      <div style={{fontWeight:800,fontSize:'1rem',color:'#0b1222',marginBottom:'0.35rem'}}>Know another security officer?</div>
+      <div style={{fontSize:'0.85rem',color:'#475569',marginBottom:'1rem',lineHeight:1.6}}>Send them the link. It's free for officers to join.</div>
+      <button className="btn-next" onClick={share}>{copied ? 'Link copied' : 'Share with a workmate'}</button>
+      {showLink && (
+        <div style={{marginTop:'0.75rem',fontSize:'0.8rem',color:'#475569',wordBreak:'break-all'}}>Copy this link: {WORKMATE_LINK}</div>
+      )}
+      {offers !== null && (
+        <div style={{marginTop:'1.25rem',paddingTop:'1rem',borderTop:'1px solid #e2e8f0'}}>
+          <label htmlFor="member_offers_opt_in" style={{display:'flex',alignItems:'flex-start',gap:'0.6rem',fontSize:'0.88rem',color:'#0b1222',cursor:'pointer',lineHeight:1.5}}>
+            <input type="checkbox" id="member_offers_opt_in" checked={offers} disabled={saving}
+              onChange={e => toggleOffers(e.target.checked)} style={{marginTop:'3px',width:'16px',height:'16px',flexShrink:0}}/>
+            <span><strong>Email me member offers and news</strong><br/>
+              <span style={{fontSize:'0.8rem',color:'#64748b'}}>We only send these if you tick the box. You can turn it off here at any time.</span></span>
+          </label>
+          {error && <div role="alert" style={{marginTop:'0.5rem',fontSize:'0.8rem',color:'#b91c1c'}}>{error}</div>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function AvailabilityWidget({ getToken }) {
   const [status, setStatus] = useState('');
   const [availableFrom, setAvailableFrom] = useState('');
@@ -3686,6 +3761,9 @@ function Dashboard() {
 
         {/* MY APPLICATIONS */}
         <CandidateApplications getToken={getToken}/>
+
+        {/* SHARE + MEMBER OFFERS */}
+        <ShareAndOffersCard getToken={getToken}/>
 
         {/* AVAILABILITY STATUS */}
         <AvailabilityWidget getToken={getToken}/>

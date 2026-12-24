@@ -1298,6 +1298,50 @@ router.patch('/me/shift-alerts', async (req, res) => {
   }
 });
 
+// ── PATCH /api/candidates/me/member-offers ───────────────────────────────────
+// { opt_in: boolean }  — member offers and news emails. Off unless the officer ticks the box.
+router.patch('/me/member-offers', async (req, res) => {
+  try {
+    const { opt_in } = req.body;
+    if (typeof opt_in !== 'boolean') {
+      return res.status(422).json({ error: 'opt_in must be a boolean' });
+    }
+
+    const { data: cand, error: cErr } = await supabase
+      .from('candidates')
+      .select('id')
+      .eq('clerk_user_id', req.userId)
+      .maybeSingle();
+    if (cErr) throw cErr;
+    if (!cand) return res.status(404).json({ error: 'Candidate not found' });
+
+    const now = new Date().toISOString();
+    const updates = opt_in
+      ? { member_offers_opt_in: true,  member_offers_opt_in_at: now, member_offers_wording_version: 'member-offers-v1' }
+      : { member_offers_opt_in: false, member_offers_opt_in_at: null, member_offers_wording_version: null };
+
+    const { error: uErr } = await supabase
+      .from('candidates')
+      .update(updates)
+      .eq('id', cand.id);
+    if (uErr) throw uErr;
+
+    await auditLog({
+      tableName:   'candidates',
+      recordId:    cand.id,
+      action:      'UPDATE',
+      performedBy: req.userId,
+      ipAddress:   req.ip,
+      changes:     { event: opt_in ? 'member_offers_opted_in' : 'member_offers_opted_out', source: 'app_toggle' },
+    });
+
+    res.json({ ok: true, opt_in });
+  } catch (err) {
+    console.error('PATCH /api/candidates/me/member-offers error:', err);
+    res.status(500).json({ error: 'Failed to update member offers' });
+  }
+});
+
 module.exports = router;
 module.exports.canApply = canApply;
 module.exports.isBS7858Ready = isBS7858Ready;
