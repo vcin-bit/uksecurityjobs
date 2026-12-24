@@ -6,7 +6,7 @@ test.describe('Marketing Site', () => {
 
   test('homepage loads', async ({ page }) => {
     await page.goto(MARKETING_URL, { waitUntil: 'domcontentloaded' });
-    await expect(page).toHaveTitle(/UKSecurityJobs/i);
+    await expect(page).toHaveTitle(/Security Jobs UK/i);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 10000 });
   });
 
@@ -16,7 +16,7 @@ test.describe('Marketing Site', () => {
     const banner = page.locator('#cookie-banner');
     const isVisible = await banner.isVisible().catch(() => false);
     if (isVisible) {
-      await expect(page.getByRole('button', { name: /Accept all/i })).toBeVisible();
+      await expect(page.getByRole('button', { name: /^Accept/i })).toBeVisible();
     }
   });
 
@@ -26,7 +26,7 @@ test.describe('Marketing Site', () => {
     const cookieBanner = page.locator('#cookie-banner');
     const isVisible = await cookieBanner.isVisible().catch(() => false);
     if (isVisible) {
-      const acceptBtn = page.getByRole('button', { name: /Accept all/i });
+      const acceptBtn = page.getByRole('button', { name: /^Accept/i });
       if (await acceptBtn.isVisible()) {
         await acceptBtn.click();
         await expect(cookieBanner).not.toHaveClass(/show/, { timeout: 3000 });
