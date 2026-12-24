@@ -288,3 +288,11 @@ input[type="checkbox"]{-webkit-appearance:checkbox;appearance:checkbox;}
   .cv-panel{display:none;}
   .cv-mobile-toggle{display:block;}
 }
+/* Small phones: keep the whole menu on the screen */
+@media(max-width:479px){
+  .nav-inner{padding:0 0.75rem;}
+  .nav-links{gap:0.15rem;}
+  .nav-link{padding:0.4rem;}
+  .nav-btn,.nav-btn-link{padding:0.45rem 0.7rem;white-space:nowrap;}
+}
+@media(max-width:389px){.nav-link-secondary{display:none!important;}}
