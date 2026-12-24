@@ -5402,7 +5402,7 @@ function ShiftsTab({ getToken }) {
   const LICENCE_OPTS  = ['Security Guard','Door Supervisor','CCTV Operator','Close Protection'];
   const PAY_OPTS      = [['next_day','Next day'],['weekly','Weekly'],['monthly','Monthly']];
   const RADIUS_OPTS   = [5,10,15,20,30];
-  const emptyForm     = {site_postcode:'',shift_date:'',shift_start_time:'',shift_end_time:'',licence_types:[],rate_per_hour:'',pay_terms:'',radius_miles:15,notes:''};
+  const emptyForm     = {site_postcode:'',site_town:'',shift_date:'',shift_start_time:'',shift_end_time:'',licence_types:[],rate_per_hour:'',pay_terms:'',radius_miles:15,notes:''};
   const emptyConfirm  = {site_name:'',site_address:'',report_to:'',escalation_contacts:'',site_tasks:''};
 
   // List
@@ -5748,6 +5748,11 @@ function ShiftsTab({ getToken }) {
             <div style={mb('0.75rem')}>
               <label style={lbl}>Site postcode <span style={{color:'#b91c1c'}}>*</span></label>
               <input style={inp} value={form.site_postcode} onChange={e=>setForm({...form,site_postcode:e.target.value.toUpperCase()})} placeholder="e.g. B1 1BB" required/>
+              <div style={{fontSize:'0.75rem',color:'#94a3b8',marginTop:'0.25rem'}}>Officers don't see the postcode.</div>
+            </div>
+            <div style={mb('0.75rem')}>
+              <label style={lbl}>Town officers will see (optional)</label>
+              <input style={inp} value={form.site_town} maxLength={60} onChange={e=>setForm({...form,site_town:e.target.value})} placeholder="Leave blank to use the council area"/>
             </div>
             <div style={{...row2,...mb('0.75rem')}}>
               <div>
@@ -5798,6 +5803,7 @@ function ShiftsTab({ getToken }) {
             <div style={mb('1rem')}>
               <label style={lbl}>Notes (optional)</label>
               <textarea style={{...inp,resize:'vertical',minHeight:60}} value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})} placeholder="Anything the guard should know"/>
+              <div style={{fontSize:'0.75rem',color:'#94a3b8',marginTop:'0.25rem'}}>Officers see this in the alert. Leave out the site name.</div>
             </div>
             {postMsg?.ok===false && <div style={{color:'#b91c1c',fontSize:'0.85rem',...mb('0.75rem')}}>{postMsg.text}</div>}
             <button type="submit" style={btnP} disabled={posting}>{posting?'Sending…':'Send shift alert'}</button>
@@ -7520,6 +7526,12 @@ function ShiftResponsePage() {
               <span style={val}>{shift.employer_name || 'Confidential'}</span>
             </div>
           </div>
+
+          {shift.notes && (
+            <p style={{ ...ps, marginBottom: '0.75rem', whiteSpace: 'pre-line' }}>
+              <strong style={{ color: '#0b1222' }}>About this shift:</strong> {shift.notes}
+            </p>
+          )}
 
           <p style={{ ...ps, marginBottom: '0.75rem' }}>
             The exact site address, contacts and tasks show once you're booked.

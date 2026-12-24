@@ -448,7 +448,7 @@ async function sendShiftAlert({
   toEmail, firstName, employerName,
   siteTown, shiftRange, shiftStartUtc, shiftEndUtc,
   licenceTypes, ratePerHour, payTerms,
-  distanceMiles, respondUrl, stopAlertsPageUrl, unsubUrl,
+  distanceMiles, notes, respondUrl, stopAlertsPageUrl, unsubUrl,
 }) {
   const safeEmp  = escHtml(employerName);
   const safeTown = escHtml(siteTown);
@@ -477,6 +477,7 @@ async function sendShiftAlert({
       <div class="detail-row"><span class="detail-label">Licence</span><span class="detail-value">${licenceStr}</span></div>
       ${distRow}
     </div>
+    ${notes ? `<p><strong>About this shift:</strong> ${escHtml(notes).replace(/\n/g, '<br>')}</p>` : ''}
     <a href="${respondUrl}" class="btn" style="color:#ffffff;text-decoration:none;"><span style="color:#ffffff;text-decoration:none;">See the shift →</span></a>
     <div class="notice">Have your passport or share code ready. The company will check it before you start.</div>
     <hr class="divider"/>

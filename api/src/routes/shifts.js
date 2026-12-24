@@ -92,6 +92,7 @@ router.post('/', async (req, res) => {
       pay_terms,
       radius_miles = 15,
       notes,
+      site_town,
       site_name, site_address, report_to, escalation_contacts, site_tasks,
     } = req.body;
 
@@ -188,7 +189,8 @@ router.post('/', async (req, res) => {
         employer_id:         req.employer.id,
         created_by:          req.userId,
         site_postcode:       normPostcode,
-        site_town:           geo.adminDistrict,
+        // Town typed by the company, else the council area for the postcode.
+        site_town:           String(site_town || '').trim().slice(0, 60) || geo.adminDistrict,
         site_lat:            geo.lat,
         site_lng:            geo.lng,
         shift_start:         startUtc.toISOString(),
@@ -204,7 +206,7 @@ router.post('/', async (req, res) => {
         escalation_contacts: escalation_contacts || null,
         site_tasks:          site_tasks          || null,
       })
-      .select('id, site_lat, site_lng, radius_miles, site_town, shift_start, shift_end, rate_per_hour, pay_terms, licence_types')
+      .select('id, site_lat, site_lng, radius_miles, site_town, shift_start, shift_end, rate_per_hour, pay_terms, licence_types, notes')
       .single();
 
     if (sErr) throw sErr;
@@ -367,6 +369,7 @@ router.post('/', async (req, res) => {
             ratePerHour:      Number(shift.rate_per_hour),
             payTerms:         shift.pay_terms,
             distanceMiles:    distMap[guardId],
+            notes:            shift.notes,
             respondUrl,
             stopAlertsPageUrl: stopUrl,
             unsubUrl,

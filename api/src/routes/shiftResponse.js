@@ -41,7 +41,7 @@ router.get('/:token', async (req, res) => {
       .from('shifts')
       .select(
         'id, site_town, shift_start, shift_end, ' +
-        'licence_types, rate_per_hour, pay_terms, status, employer_id, ' +
+        'licence_types, rate_per_hour, pay_terms, notes, status, employer_id, ' +
         'chosen_candidate_id'
         // site_address intentionally omitted — never returned to guards here
       )
@@ -65,6 +65,7 @@ router.get('/:token', async (req, res) => {
       licence_types:  shift.licence_types,
       rate_per_hour:  shift.rate_per_hour,
       pay_terms:      shift.pay_terms,
+      notes:          shift.notes || null,
       employer_name:  employer?.company_name || null,
       distance_miles: sr.distance_miles,
       response:       sr.response,
