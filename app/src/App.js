@@ -4,6 +4,7 @@ import { ClerkProvider, SignedIn, SignedOut, useUser, useClerk, useAuth, useSign
 import { apiRequest, startApiKeepAlive, getDiscoverability, updateDiscoverability, updateVisibilityRules, getPoolEmployers, getShortlist, sendInvite, getCandidateInvites, getInviteByToken, acceptInvite, declineInvite, getAcceptedInvites, recordOutcome, getPoolMemberships, leavePool, getPoolMembers, sendCallout, getCallouts, getCalloutDetail, closeCallout, getCalloutPublic, respondToCallout } from './api';
 import './styles.css';
 import { authErrorText, PASSWORD_HINT, SIGN_IN_RESET_MESSAGE } from './authErrors';
+import { NOT_IN_WORK, NOT_IN_WORK_ACTIVITIES, isNotInWork, isJobIncomplete } from './workHistory';
 
 startApiKeepAlive();
 
@@ -1412,15 +1413,20 @@ function StepEmployment({ data, onChange, onBack, onNext, isComplete }) {
   const [saved, setSaved] = useState(new Set());
 
   const addJob = () => setJobs([...jobs, emptyJob()]);
+  // Switching either way starts the entry again but keeps the dates already typed.
+  const setNotInWork = (i, on) => setJobs(jobs.map((j,idx) => idx!==i ? j : {
+    ...emptyJob(), employer: on ? NOT_IN_WORK : '',
+    fromMonth:j.fromMonth, fromYear:j.fromYear, toMonth:j.toMonth, toYear:j.toYear, current:j.current,
+  }));
   const update = (i,f,v) => setJobs(jobs.map((j,idx)=>idx===i?{...j,[f]:v}:j));
   const remove = (i) => { setJobs(jobs.filter((_,idx)=>idx!==i)); setSaved(s=>{const n=new Set(s);n.delete(i);return n;}); };
 
   const saveJob = (i) => setSaved(s => new Set([...s, i]));
 
-  const sectors = ['Door Supervisor / Manned Guarding','CCTV / Control Room','Close Protection','Retail Security','Shopping Centre','Events / Festivals','Corporate / Commercial','Distribution / Logistics / Warehousing','Construction','Healthcare / Hospital','Education','Government / MOD','Residential / Concierge','Transport Hub','Cash in Transit','Key Holding / Mobile Patrol','Nightlife / Licensed Premises','Self Employed','Unemployed / Career Break','Other'];
+  const sectors = ['Door Supervisor / Manned Guarding','CCTV / Control Room','Close Protection','Retail Security','Shopping Centre','Events / Festivals','Corporate / Commercial','Distribution / Logistics / Warehousing','Construction','Healthcare / Hospital','Education','Government / MOD','Residential / Concierge','Transport Hub','Cash in Transit','Key Holding / Mobile Patrol','Nightlife / Licensed Premises','Self Employed','Other'];
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
-  const isIncomplete = (j) => !j.employer?.trim() || !j.role?.trim() || !j.sector || !j.address1?.trim() || !j.town?.trim() || !j.postcode?.trim() || !j.contactName?.trim() || !j.contactEmail?.trim() || !j.contactPhone?.trim() || !j.fromMonth || !j.fromYear || (!j.current && (!j.toMonth || !j.toYear));
+  const isIncomplete = isJobIncomplete;
   const anyIncomplete = jobs.some(isIncomplete);
 
   // Gap calculator — how many months covered vs 60 needed
@@ -1491,19 +1497,31 @@ function StepEmployment({ data, onChange, onBack, onNext, isComplete }) {
       </div>
 
       <div className="history-note" style={{marginBottom:'1.25rem'}}>
-        Start with your <strong>current or most recent employer</strong> and work backwards. Include every position — self-employment, agency work, unemployment and career breaks all count.
+        Start with your <strong>current or most recent employer</strong> and work backwards. Include every position, including self-employment and agency work. <strong>Not worked before, or had time out of work?</strong> Tick "I was not in work" below and give the dates. You do not need an employer or a reference for that time.
       </div>
 
       {jobs.map((job, i) => (
         <div key={i} className="history-block" style={{border: saved.has(i) && !isIncomplete(job) ? '2px solid #10b981' : isIncomplete(job) ? '2px solid #e2e8f0' : '2px solid #e2e8f0'}}>
           <div className="history-block-header">
             <div>
-              <span style={{fontWeight:700}}>Position {i+1}{job.employer ? ' — '+job.employer : ''}</span>
+              <span style={{fontWeight:700}}>{isNotInWork(job) ? 'Entry' : 'Position'} {i+1}{job.employer ? ' — '+job.employer : ''}</span>
               {saved.has(i) && !isIncomplete(job) && <span style={{marginLeft:'0.5rem',fontSize:'0.75rem',color:'#10b981',fontWeight:700}}>Saved</span>}
             </div>
             {i>0 && <button className="btn-remove" onClick={()=>remove(i)}>Remove</button>}
           </div>
 
+          <div style={{marginBottom:'1rem'}}>
+            <Checkbox label="I was not in work at this time" checked={isNotInWork(job)} onChange={()=>setNotInWork(i, !isNotInWork(job))}/>
+          </div>
+
+          {isNotInWork(job) ? (
+            <Field label="What were you doing? *">
+              <Select value={job.role||''} onChange={v=>update(i,'role',v)}>
+                <option value="">Select</option>
+                {NOT_IN_WORK_ACTIVITIES.map(a=><option key={a}>{a}</option>)}
+              </Select>
+            </Field>
+          ) : (<>
           <div style={{background:'#f0fdf4',border:'1px solid #bbf7d0',borderRadius:'8px',padding:'0.75rem 1rem',marginBottom:'1rem',fontSize:'0.82rem',color:'#166534'}}>
             <strong>Tip:</strong> Fill in your outline of duties accurately and in detail — this information will be used to build your CV automatically when you apply for roles. The more detail you provide, the stronger your application.
           </div>
@@ -1550,8 +1568,10 @@ function StepEmployment({ data, onChange, onBack, onNext, isComplete }) {
             <Field label="Reference Email *"><Input type="email" placeholder="e.g. anna@company.com" value={job.contactEmail||''} onChange={v=>update(i,'contactEmail',fmt.lowercase(v))}/></Field>
           </div>
 
+          </>)}
+
           <div className="divider" style={{margin:'1rem 0 0.75rem'}}></div>
-          <div style={{fontWeight:700,fontSize:'0.85rem',color:'#0b1222',marginBottom:'0.75rem'}}>Dates of Employment *</div>
+          <div style={{fontWeight:700,fontSize:'0.85rem',color:'#0b1222',marginBottom:'0.75rem'}}>{isNotInWork(job) ? 'Dates *' : 'Dates of Employment *'}</div>
           <div className="field-row">
             <Field label="Start Date *">
               <div className="field-row" style={{gap:'0.5rem',marginBottom:0}}>
@@ -1572,10 +1592,10 @@ function StepEmployment({ data, onChange, onBack, onNext, isComplete }) {
               </div>
             </Field>}
             <Field label=" "><div style={{paddingTop:'1.8rem'}}>
-              <Checkbox label="Current employer" checked={job.current} onChange={()=>update(i,'current',!job.current)}/>
+              <Checkbox label={isNotInWork(job) ? 'This is my situation now' : 'Current employer'} checked={job.current} onChange={()=>update(i,'current',!job.current)}/>
             </div></Field>
           </div>
-          {!job.current && <Field label="Reason for leaving">
+          {!job.current && !isNotInWork(job) && <Field label="Reason for leaving">
             <Input type="text" placeholder="e.g. Contract ended, career progression, redundancy" value={job.reason||''} onChange={v=>update(i,'reason',v)}/>
           </Field>}
 
@@ -1589,7 +1609,7 @@ function StepEmployment({ data, onChange, onBack, onNext, isComplete }) {
             const label = y > 0 ? y+' year'+(y>1?'s':'')+(m>0?' '+m+' month'+(m>1?'s':''):'') : totalMonths+' month'+(totalMonths!==1?'s':'');
             return (
               <div style={{marginTop:'0.75rem',background:'#f0fdf4',border:'1px solid #bbf7d0',borderRadius:'8px',padding:'0.6rem 0.875rem',fontSize:'0.78rem',color:'#15803d',fontWeight:500}}>
-                This position covers <strong>{label}</strong> of your 5-year requirement
+                {isNotInWork(job) ? 'This entry' : 'This position'} covers <strong>{label}</strong> of your 5-year requirement
               </div>
             );
           })()}
@@ -1598,10 +1618,10 @@ function StepEmployment({ data, onChange, onBack, onNext, isComplete }) {
           <div style={{marginTop:'1.25rem',paddingTop:'1rem',borderTop:'1px solid #f1f5f9',display:'flex',alignItems:'center',gap:'1rem'}}>
             {!isIncomplete(job) ? (
               <button type="button" onClick={()=>saveJob(i)} style={{background:'#10b981',color:'#fff',border:'none',borderRadius:'8px',padding:'0.65rem 1.5rem',fontSize:'0.88rem',fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>
-                {saved.has(i) ? 'Position saved' : 'Save this position'}
+                {isNotInWork(job) ? (saved.has(i) ? 'Entry saved' : 'Save this entry') : (saved.has(i) ? 'Position saved' : 'Save this position')}
               </button>
             ) : (
-              <div style={{fontSize:'0.78rem',color:'#dc2626',fontWeight:600}}>Complete all required fields * to save this position</div>
+              <div style={{fontSize:'0.78rem',color:'#dc2626',fontWeight:600}}>Complete all required fields * to save this {isNotInWork(job) ? 'entry' : 'position'}</div>
             )}
           </div>
         </div>
@@ -1959,7 +1979,7 @@ function CoverLetterBuilder({ profileData, userName }) {
       const profile = {
         name: userName || [p.first_name, p.last_name].filter(Boolean).join(' ') || 'the candidate',
         licences: licences.map(l => l.licence_type||l.type).join(', '),
-        employment: employment.slice(0,3).map(j => `${j.role||j.job_title} at ${j.employer||j.employer_name} (${j.sector||'security'})`).join('; '),
+        employment: employment.filter(j => !isNotInWork(j)).slice(0,3).map(j => `${j.role||j.job_title} at ${j.employer||j.employer_name} (${j.sector||'security'})`).join('; '),
         firstAid: qualifications.has_efaw || qualifications.has_faw ? 'First Aid certified' : '',
         driving: driving.hasLicence === 'yes' ? 'Full UK driving licence' : '',
         forces: background.served_in_forces ? `Former ${background.forces_branch}` : '',
