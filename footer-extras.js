@@ -38,7 +38,11 @@
     + 'cursor:pointer;font-family:inherit;white-space:nowrap;}'
     + '.cookie-reject:hover{color:#cbd5e1;border-color:#475569;}'
     + '@media(max-width:600px){#cookie-banner{padding:1rem 1.25rem;}'
-    + '.cookie-btns{width:100%;}.cookie-accept,.cookie-reject{flex:1;text-align:center;}}';
+    + '.cookie-btns{width:100%;}.cookie-accept,.cookie-reject{flex:1;text-align:center;}}'
+    // Menu on phones: wrap it, so the page fits the screen and the join button shows.
+    + '@media(max-width:768px){.nav{height:auto;position:static;}'
+    + '.nav .nav-inner{flex-wrap:wrap;gap:0.6rem 1rem;padding:0.75rem 1.25rem;}'
+    + '.nav .nav-links{flex-wrap:wrap;gap:0.6rem 1rem;}}';
 
   // ---- banner markup ----
   var bannerHTML = ''

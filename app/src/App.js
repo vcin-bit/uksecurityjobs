@@ -1467,7 +1467,12 @@ function StepEmployment({ data, onChange, onBack, onNext, isComplete }) {
 
   return (
     <StepShell step={8} total={11} title="Work History"
-      why="This is the most critical section for BS7858 vetting. Every employer needs a verifiable contact. Incomplete entries halt the vetting process completely — there is no excuse for missing details."
+      why={<span>
+        <strong style={{display:'block',marginBottom:'0.35rem'}}>Why your work history matters</strong>
+        Many security companies check your last five years before you start work. The check is called BS 7858 vetting. The company does it, not UK Security Jobs.
+        <span style={{display:'block',marginTop:'0.5rem'}}>If your dates and contacts are ready here, a company can start its checks sooner. Companies on this site can also choose to see only officers with a full profile, so finishing this page can put you in front of more of them.</span>
+        <span style={{display:'block',marginTop:'0.5rem'}}>Take your time, and be honest about any gaps.</span>
+      </span>}
       onBack={onBack} onNext={save} nextLabel={anyIncomplete ? 'Complete all required fields' : 'Save & Continue'}>
 
       {/* Gap calculator */}
@@ -3610,7 +3615,7 @@ function Dashboard() {
                 There are no shortcuts on this platform
               </div>
               <div style={{fontSize:'0.82rem',color:'#7c2d12',lineHeight:1.7}}>
-                BS7858 vetting is a legal requirement for the majority of security roles in the UK. Every employer who hires through this platform will verify your employment history, address history and identity — going back five years, with no unexplained gaps. If you are not prepared to complete this fully and honestly, this platform is not for you. <strong>Indeed is that way.</strong>
+                Many security companies carry out BS7858 vetting before you start work. They check your identity, addresses and work history going back five years, and ask about any gaps. Fill in every section fully and honestly, and you'll be ready when they ask.
               </div>
             </div>
 
@@ -6882,7 +6887,7 @@ function JobListingsPage() {
               What is BS7858 Vetting?
             </div>
             <p style={{fontSize:'0.78rem',color:'#64748b',lineHeight:1.65,margin:'0 0 0.5rem'}}>BS7858 is the British Standard for screening individuals in security environments. It requires a verified 5-year employment history, full address history, identity checks and criminal record disclosure.</p>
-            <p style={{fontSize:'0.78rem',color:'#64748b',lineHeight:1.65,margin:0}}>Every candidate on this platform has completed their BS7858-ready profile — making the vetting process faster for employers.</p>
+            <p style={{fontSize:'0.78rem',color:'#64748b',lineHeight:1.65,margin:0}}>Officers with the BS7858 Ready badge have filled in every section of their profile, which helps a company start its own checks sooner.</p>
             <a href="/blog/what-is-bs7858-vetting" style={{display:'inline-block',marginTop:'0.75rem',fontSize:'0.75rem',color:'#1a52a8',fontWeight:600}}>Read more about BS7858 →</a>
           </div>
 
@@ -6936,7 +6941,7 @@ function JobListingsPage() {
       <div style={{background:'#fff',borderTop:'1px solid #e2e8f0',padding:'2.5rem 1.5rem'}}>
         <div style={{maxWidth:'1100px',margin:'0 auto'}}>
           <h2 style={{fontSize:'1.1rem',fontWeight:800,color:'#0b1222',marginBottom:'0.5rem'}}>Security Jobs in the UK — Verified Candidates Only</h2>
-          <p style={{fontSize:'0.82rem',color:'#64748b',lineHeight:1.75,maxWidth:'800px',margin:'0 0 1rem'}}>UKSecurityJobs.co.uk is the only UK job platform built exclusively for the licensed security industry. Every candidate holds a valid SIA licence and has a complete, BS7858-ready profile — including 5-year address history, full employment history with reference contacts, and identity verification. Security companies can post jobs and receive applications from qualified, easy-to-vet candidates only. No generic job board noise.</p>
+          <p style={{fontSize:'0.82rem',color:'#64748b',lineHeight:1.75,maxWidth:'800px',margin:'0 0 1rem'}}>UKSecurityJobs.co.uk is a UK job site built for the licensed security industry. Officers need an SIA licence we have checked on the SIA register before they can apply for a job. Those with the BS7858 Ready badge have also filled in every section of their profile, including their address and work history. Security companies still carry out their own vetting.</p>
           <div style={{display:'flex',flexWrap:'wrap',gap:'0.5rem'}}>
             {[
               {t:'Door Supervisor Jobs UK', href:'https://www.uksecurityjobs.co.uk/door-supervisor-jobs'},
