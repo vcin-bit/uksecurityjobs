@@ -5844,7 +5844,6 @@ function EmployerDashboard() {
   const [jobs, setJobs] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [showPostJob, setShowPostJob] = React.useState(false);
-  const [showPaywall, setShowPaywall] = React.useState(false);
   const [editJob, setEditJob] = React.useState(null);
   const [selectedJob, setSelectedJob] = React.useState(null);
   const [applicants, setApplicants] = React.useState({});
@@ -6027,22 +6026,6 @@ function EmployerDashboard() {
           </div>
         </div>
 
-        {showPaywall && (
-          <div style={{background:'#fff',border:'2px solid #1a52a8',borderRadius:'14px',padding:'2rem',marginBottom:'1.5rem',textAlign:'center'}}>
-            <div style={{fontWeight:900,fontSize:'1.15rem',color:'#0b1222',marginBottom:'0.5rem'}}>Post More Jobs</div>
-            <div style={{fontSize:'0.9rem',color:'#64748b',marginBottom:'1.5rem',lineHeight:1.7,maxWidth:'480px',margin:'0 auto 1.5rem'}}>
-              Your free job posting is in use. To post additional verified security jobs, contact us and we will set up your account.
-            </div>
-            <div style={{display:'flex',gap:'0.75rem',justifyContent:'center',flexWrap:'wrap'}}>
-              <a href="mailto:admin@uksecurityjobs.co.uk?subject=Additional Job Postings" style={{display:'inline-block',background:'#0b1222',color:'#fff',fontWeight:700,fontSize:'0.9rem',padding:'0.75rem 2rem',borderRadius:'8px',textDecoration:'none'}}>
-                Contact Us to Post More →
-              </a>
-              <button onClick={()=>setShowPaywall(false)} style={{padding:'0.75rem 1.5rem',borderRadius:'8px',border:'1px solid #e2e8f0',background:'#f8fafc',color:'#475569',fontWeight:600,fontSize:'0.9rem',cursor:'pointer',fontFamily:'inherit'}}>
-                Cancel
-              </button>
-            </div>
-          </div>
-        )}
         {(showPostJob || editJob) && (
           <PostJobForm
             employerName={employer.company_name}
@@ -6058,7 +6041,6 @@ function EmployerDashboard() {
               }
             }}
             onCancel={() => { setShowPostJob(false); setEditJob(null); }}
-            onPaymentRequired={() => { setShowPostJob(false); setEditJob(null); setShowPaywall(true); }}
           />
         )}
 
@@ -6474,7 +6456,7 @@ function EmployerRegisterForm({ onSaved, getToken }) {
 }
 
 // ── POST JOB FORM ──
-function PostJobForm({ employerName, getToken, onSaved, onCancel, onPaymentRequired, editJob }) {
+function PostJobForm({ employerName, getToken, onSaved, onCancel, editJob }) {
   const [form, setForm] = React.useState({
     title: editJob?.title || '', company_name: editJob?.company_name || employerName, location: editJob?.location || '', postcode: editJob?.postcode || '',
     sector: editJob?.sector || '', description: editJob?.description || '', duties: editJob?.duties || '',
@@ -6514,11 +6496,7 @@ function PostJobForm({ employerName, getToken, onSaved, onCancel, onPaymentRequi
         onSaved(res.job);
       }
     } catch(err) {
-      if (!editJob && err?.message === 'payment_required') {
-        onPaymentRequired && onPaymentRequired();
-      } else {
-        setError(editJob ? 'Failed to save changes. Please try again.' : 'Failed to post job. Please try again.');
-      }
+      setError(editJob ? 'Failed to save changes. Please try again.' : 'Failed to post job. Please try again.');
     }
     setSaving(false);
   };

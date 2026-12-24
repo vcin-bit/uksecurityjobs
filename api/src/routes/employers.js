@@ -72,28 +72,11 @@ router.get('/jobs', async (req, res) => {
   } catch(err) { res.status(500).json({ error: 'Failed to fetch jobs' }); }
 });
 
-// POST /api/employers/jobs — post a job (first job free, subsequent require payment)
+// POST /api/employers/jobs — post a job (currently free, no limit on how many)
 router.post('/jobs', requireVerifiedEmployer, async (req, res) => {
   try {
     const employerId = await getEmployerId(req.userId);
     if (!employerId) return res.status(404).json({ error: 'Employer profile not found' });
-
-    // Gate: first job free, subsequent jobs require payment.
-    // Only enforced when JOB_LIMIT_ENABLED=true — omit or set to any other value for unlimited posting.
-    if (process.env.JOB_LIMIT_ENABLED === 'true') {
-      const { count } = await supabase
-        .from('jobs')
-        .select('*', { count: 'exact', head: true })
-        .eq('employer_id', employerId);
-
-      if (count > 0) {
-        return res.status(402).json({
-          error: 'payment_required',
-          message: 'Your free job posting has been used. Contact us to post additional jobs.',
-          jobs_posted: count,
-        });
-      }
-    }
 
     const expires_at = new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString();
     const body = req.body || {};
@@ -110,7 +93,7 @@ router.post('/jobs', requireVerifiedEmployer, async (req, res) => {
     }).select().single();
     if (error) throw error;
     await auditLog({ tableName: 'jobs', recordId: data.id, action: 'INSERT', performedBy: req.userId, ipAddress: req.ip, changes: { title: data.title } });
-    res.json({ success: true, job: data, free_job_used: true });
+    res.json({ success: true, job: data });
   } catch(err) { console.error('POST /employers/jobs error:', err); res.status(500).json({ error: 'Failed to post job' }); }
 });
 
