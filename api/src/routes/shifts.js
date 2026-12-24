@@ -218,8 +218,17 @@ router.post('/', async (req, res) => {
     if (rpcErr) throw rpcErr;
 
     // ── Filter: guard must hold at least one of the required licence types ────
-    const nearbyIds = (nearby || []).map(r => r.candidate_id);
+    let nearbyIds = (nearby || []).map(r => r.candidate_id);
     let eligibleGuards = [];
+
+    // Suspended accounts (second no-show) do not get shift alerts.
+    if (nearbyIds.length > 0) {
+      const { data: suspendedRows, error: suspErr } = await supabase
+        .from('candidates').select('id').in('id', nearbyIds).eq('suspended', true);
+      if (suspErr) throw suspErr;
+      const suspendedIds = new Set((suspendedRows || []).map(r => r.id));
+      nearbyIds = nearbyIds.filter(id => !suspendedIds.has(id));
+    }
 
     if (nearbyIds.length > 0) {
       const today = new Date().toISOString().slice(0, 10);

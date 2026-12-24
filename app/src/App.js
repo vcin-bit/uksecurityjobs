@@ -6730,6 +6730,9 @@ function JobListingsPage() {
         setConfirmJob(null);
         const goToStep = profileMissing.includes('Verified SIA licence') ? 1 : 2;
         navigate(`/profile?step=${goToStep}`);
+      } else if (e?.code === 'ACCOUNT_SUSPENDED') {
+        setConfirmJob(null);
+        alert(msg);
       } else {
         alert('Failed to apply. Please try again.');
       }

@@ -420,8 +420,16 @@ router.post('/apply', async (req, res) => {
 
     // Get candidate id
     const { data: candidate } = await supabase
-      .from('candidates').select('id').eq('clerk_user_id', req.userId).single();
+      .from('candidates').select('id, suspended').eq('clerk_user_id', req.userId).single();
     if (!candidate) return res.status(404).json({ error: 'Candidate profile not found' });
+
+    // Suspended accounts (second no-show) cannot apply.
+    if (candidate.suspended) {
+      return res.status(403).json({
+        error: 'Your account is suspended, so you cannot apply for jobs. To appeal, email admin@uksecurityjobs.co.uk.',
+        code: 'ACCOUNT_SUSPENDED',
+      });
+    }
 
     // ── Apply gate: verified, in-date SIA + personal details required ──
     const { ok, missing } = await canApply(supabase, candidate.id);
