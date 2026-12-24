@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { countSignupSource } = require('../lib/signupSource');
 const { supabase, getClientForUser, encrypt, decrypt, auditLog } = require('../lib/supabase');
 const { geocodePostcode } = require('../lib/postcodes');
 const { createClerkClient } = require('@clerk/backend');
@@ -186,7 +187,7 @@ router.get('/me', async (req, res) => {
 router.post('/', async (req, res) => {
   try {
     const db = getClientForUser(req.token);
-    const { email, gdpr_consent } = req.body;
+    const { email, gdpr_consent, source } = req.body;
 
     if (!gdpr_consent) {
       return res.status(400).json({ error: 'GDPR consent is required' });
@@ -213,6 +214,8 @@ router.post('/', async (req, res) => {
       performedBy: req.userId,
       ipAddress: req.ip
     });
+
+    await countSignupSource(supabase, source); // weekly total only, not saved against the officer
 
     res.status(201).json({ candidate, created: true });
   } catch (err) {

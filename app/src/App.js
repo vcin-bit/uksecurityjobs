@@ -3791,6 +3791,13 @@ function Dashboard() {
 }
 
 // ── AUTH PAGES ──
+// Where officers heard about us. Counted as weekly totals only, never against a person.
+const SIGNUP_SOURCES = [
+  ['google', 'Google search'], ['facebook', 'Facebook'], ['linkedin', 'LinkedIn'],
+  ['indeed', 'Indeed'], ['workmate', 'A workmate'], ['training_centre', 'My training centre'],
+  ['employer', 'A security company'], ['email', 'An email'], ['other', 'Somewhere else'],
+];
+
 function SignUpPage() {
   const [step, setStep] = useState(1);
   // Pre-populate from early access page if they came from there
@@ -3800,7 +3807,9 @@ function SignUpPage() {
     lastName: urlParams.get('last_name') || sessionStorage.getItem('signup_last') || '',
     email: urlParams.get('email') || sessionStorage.getItem('signup_email') || '',
     password: '',
-    gdprConsent: false
+    gdprConsent: false,
+    // A tagged link (such as the workmate one) fills this in; the officer can change it.
+    source: SIGNUP_SOURCES.some(([v]) => v === urlParams.get('utm_source')) ? urlParams.get('utm_source') : ''
   });
   // Clear session storage once used
   React.useEffect(() => {
@@ -3839,7 +3848,7 @@ function SignUpPage() {
         const res = await fetch('https://uksecurityjobs-api.onrender.com/api/candidates', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-          body: JSON.stringify({ email: form.email, gdpr_consent: true })
+          body: JSON.stringify({ email: form.email, gdpr_consent: true, source: form.source })
         });
         if (!res.ok) {
           const body = await res.json().catch(() => ({}));
@@ -3887,6 +3896,12 @@ function SignUpPage() {
               </div>
               <div className="field"><label className="field-label">Email Address</label><input className="f-input" type="email" required value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="your@email.com"/></div>
               <div className="field"><label className="field-label">Password</label><input className="f-input" type="password" required value={form.password} onChange={e=>setForm({...form,password:e.target.value})} placeholder="Min. 8 characters"/><div style={{fontSize:'0.75rem',color:'#64748b',marginTop:'0.35rem'}}>{PASSWORD_HINT}</div></div>
+              <div className="field"><label className="field-label" htmlFor="signup_source">How did you hear about us? (optional)</label>
+                <select id="signup_source" className="f-input" value={form.source} onChange={e=>setForm({...form,source:e.target.value})}>
+                  <option value="">Choose one</option>
+                  {SIGNUP_SOURCES.map(([value,label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              </div>
               <div className="field" style={{marginTop:'0.5rem'}}>
                 <div style={{background:'#f0f9ff',border: form.gdprConsent ? '1.5px solid #1a52a8' : '1.5px solid #bae6fd',borderRadius:'8px',padding:'0.875rem',display:'flex',alignItems:'flex-start',gap:'0.75rem',cursor:'pointer'}} onClick={()=>setForm({...form,gdprConsent:!form.gdprConsent})}>
                   <div style={{width:'20px',height:'20px',flexShrink:0,marginTop:'1px',border:'2px solid',borderColor:form.gdprConsent?'#1a52a8':'#94a3b8',borderRadius:'4px',background:form.gdprConsent?'#1a52a8':'#fff',display:'flex',alignItems:'center',justifyContent:'center'}}>

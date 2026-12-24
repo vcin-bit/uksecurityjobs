@@ -146,6 +146,19 @@
       footerBlock.appendChild(link);
     }
 
+    // Carry a link's utm_source tag on to the app's sign-up links, so sign-ups can be
+    // counted in totals. Nothing is stored on the visitor's device.
+    var tag = new URLSearchParams(window.location.search).get('utm_source');
+    if (tag && /^[a-z_]{1,30}$/.test(tag)) {
+      document.querySelectorAll('a[href^="https://app.uksecurityjobs.co.uk/sign-up"]').forEach(function (a) {
+        var url = new URL(a.href);
+        if (!url.searchParams.has('utm_source')) {
+          url.searchParams.set('utm_source', tag);
+          a.href = url.toString();
+        }
+      });
+    }
+
     // apply any stored choice
     var consent = null;
     try { consent = localStorage.getItem(STORE_KEY); } catch (e) {}
