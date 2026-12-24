@@ -1312,7 +1312,7 @@ router.patch('/me/member-offers', async (req, res) => {
 
     const { data: cand, error: cErr } = await supabase
       .from('candidates')
-      .select('id')
+      .select('id, member_offers_wording_version')
       .eq('clerk_user_id', req.userId)
       .maybeSingle();
     if (cErr) throw cErr;
@@ -1335,7 +1335,11 @@ router.patch('/me/member-offers', async (req, res) => {
       action:      'UPDATE',
       performedBy: req.userId,
       ipAddress:   req.ip,
-      changes:     { event: opt_in ? 'member_offers_opted_in' : 'member_offers_opted_out', source: 'app_toggle' },
+      changes:     {
+        event: opt_in ? 'member_offers_opted_in' : 'member_offers_opted_out',
+        wording_version: opt_in ? updates.member_offers_wording_version : cand.member_offers_wording_version,
+        source: 'app_toggle',
+      },
     });
 
     res.json({ ok: true, opt_in });
