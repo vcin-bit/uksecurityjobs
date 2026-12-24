@@ -409,7 +409,7 @@ function StepSIA({ data, onChange, onBack, onNext, isComplete }) {
             </div>
           )}
           {lic.number && lic.number.replace(/\s/g,'').length === 16 && (
-            <div className="pending-badge">Pending verification — our team will check this against the SIA register within 24 hours</div>
+            <div className="pending-badge">Pending verification — our team will check this against the SIA register</div>
           )}
         </div>
       ))}
@@ -1927,7 +1927,7 @@ function StepComplete({ name, sections, onGoToStep }) {
       <h2>Profile Submitted</h2>
       <p>Well done, {name}. Your profile is now being reviewed by our team.</p>
       <div className="complete-next">
-        <div className="cn-item"><div className="cn-n">1</div><div><strong>SIA Verification</strong><p>We will verify your SIA licence against the public register within 24 hours.</p></div></div>
+        <div className="cn-item"><div className="cn-n">1</div><div><strong>SIA Verification</strong><p>We will verify your SIA licence against the public register.</p></div></div>
         <div className="cn-item"><div className="cn-n">2</div><div><strong>Profile Review</strong><p>Our team reviews your profile for completeness. We may be in touch if anything needs clarifying.</p></div></div>
         <div className="cn-item"><div className="cn-n">3</div><div><strong>Apply for Roles</strong><p>Once verified, you can apply for jobs on the platform. Employers will be able to see your BS7858 Ready badge status and verified profile when you apply.</p></div></div>
       </div>
