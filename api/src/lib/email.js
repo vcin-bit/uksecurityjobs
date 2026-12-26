@@ -211,7 +211,7 @@ async function sendEmployerWelcome({ toEmail, companyName, contactName }) {
   const html = baseTemplate(`
     <h1>Company Registration Confirmed</h1>
     <p>Hi ${safeName(contactName) || 'there'},</p>
-    <p><strong>${companyName}</strong> has been registered on UKSecurityJobs. We check every company before it can post. We will email you when your account is approved, and you can then post jobs and one-off shifts. It is free to use.</p>
+    <p><strong>${escHtml(companyName)}</strong> has been registered on UKSecurityJobs. We check every company before it can post. We will email you when your account is approved, and you can then post jobs and one-off shifts. It is free to use.</p>
     <p>Officers need an in-date SIA licence, checked on the public SIA register, before they can apply.</p>
     <a href="https://app.uksecurityjobs.co.uk/employer" class="btn" style="color:#ffffff;text-decoration:none;"><span style="color:#ffffff;text-decoration:none;">Go to Your Dashboard →</span></a>
     <div class="notice"><strong>Right to Work:</strong> You remain legally responsible for verifying right to work for every candidate before they start work. Use the <a href="https://www.gov.uk/check-job-applicant-right-to-work" style="color:#0369a1;">Home Office online service</a> for share code verifications.</div>
