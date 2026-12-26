@@ -4,3 +4,6 @@
 /info/*    /     301
 /category/* /blog 301
 /jobs  https://app.uksecurityjobs.co.uk/jobs  301
+# Old join and sign-in pages used a test sign-in system; send people to the live app
+/register  https://app.uksecurityjobs.co.uk/sign-up  302
+/sign-in  https://app.uksecurityjobs.co.uk/sign-in  302
