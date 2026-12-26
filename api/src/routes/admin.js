@@ -107,6 +107,9 @@ router.post('/employers/:id/verify', async (req, res) => {
     const { id } = req.params;
     const { notes } = req.body;
 
+    const { data: before } = await supabase
+      .from('employers').select('verified').eq('id', id).maybeSingle();
+
     const { data, error } = await supabase
       .from('employers')
       .update({
@@ -129,6 +132,16 @@ router.post('/employers/:id/verify', async (req, res) => {
       ipAddress: req.ip,
       changes: { verified: true }
     });
+
+    // Tell the company, once: not when an approved company is approved again.
+    const toEmail = data.contact_email || data.email;
+    if (toEmail && before && before.verified !== true) {
+      email.sendEmployerApproved({
+        toEmail,
+        companyName: data.company_name,
+        contactName: data.contact_name,
+      }).catch(e => console.error('sendEmployerApproved:', e.message));
+    }
 
     res.json({ success: true, employer: data });
   } catch (err) {

@@ -40,9 +40,9 @@ router.post('/me', async (req, res) => {
       clerk_user_id: req.userId, company_name, company_number, contact_name, contact_position, contact_email, contact_mobile, contact_office, contact_dd, website, address, postcode, sia_acs
     }, { onConflict: 'clerk_user_id' }).select().single();
     if (error) throw error;
-    // Send welcome email
+    // Send welcome email (it says we still have to approve the company, so not once approved)
     if (data) {
-      email.sendEmployerWelcome({
+      if (!data.verified) email.sendEmployerWelcome({
         toEmail: data.contact_email,
         companyName: data.company_name,
         contactName: data.contact_name,

@@ -199,7 +199,7 @@ async function sendNewApplicant({ toEmail, companyName, jobTitle, candidateFirst
     <h1>New Application Received</h1>
     <p>Hi ${safeName(companyName) || 'there'},</p>
     <p>A new application has been received for <strong>${jobTitle}</strong>.</p>
-    <p>The candidate has a verified SIA licence and a complete BS7858-ready profile — employment history, address history and reference contacts are all included.</p>
+    <p>We have checked the candidate's SIA licence on the public SIA register. Open the application to see their profile.</p>
     <a href="https://app.uksecurityjobs.co.uk/employer" class="btn" style="color:#ffffff;text-decoration:none;"><span style="color:#ffffff;text-decoration:none;">View Application →</span></a>
     <div class="notice"><strong>Right to Work reminder:</strong> You must verify original right to work documents before this candidate starts work. UKSecurityJobs candidate declarations do not constitute a statutory right to work check.</div>
   `);
@@ -211,12 +211,24 @@ async function sendEmployerWelcome({ toEmail, companyName, contactName }) {
   const html = baseTemplate(`
     <h1>Company Registration Confirmed</h1>
     <p>Hi ${safeName(contactName) || 'there'},</p>
-    <p><strong>${companyName}</strong> has been registered on UKSecurityJobs. You can now post security vacancies to our verified pool of SIA-licensed, BS7858-ready candidates.</p>
-    <p>Every candidate who applies has a verified SIA licence and a complete profile — no unsuitable applicants, no unlicensed candidates, no time wasters.</p>
-    <a href="https://app.uksecurityjobs.co.uk/employer" class="btn" style="color:#ffffff;text-decoration:none;"><span style="color:#ffffff;text-decoration:none;">Post Your First Vacancy →</span></a>
+    <p><strong>${companyName}</strong> has been registered on UKSecurityJobs. We check every company before it can post. We will email you when your account is approved, and you can then post jobs and one-off shifts. It is free to use.</p>
+    <p>Officers need an in-date SIA licence, checked on the public SIA register, before they can apply.</p>
+    <a href="https://app.uksecurityjobs.co.uk/employer" class="btn" style="color:#ffffff;text-decoration:none;"><span style="color:#ffffff;text-decoration:none;">Go to Your Dashboard →</span></a>
     <div class="notice"><strong>Right to Work:</strong> You remain legally responsible for verifying right to work for every candidate before they start work. Use the <a href="https://www.gov.uk/check-job-applicant-right-to-work" style="color:#0369a1;">Home Office online service</a> for share code verifications.</div>
   `);
   return send(toEmail, 'Company registration confirmed — UKSecurityJobs', html);
+}
+
+// ── 6b. EMPLOYER APPROVED ──
+async function sendEmployerApproved({ toEmail, companyName, contactName }) {
+  const html = baseTemplate(`
+    <h1>Your Company Has Been Approved</h1>
+    <p>Hi ${safeName(contactName) || 'there'},</p>
+    <p><strong>${escHtml(companyName)}</strong> has been approved on UKSecurityJobs. You can now post jobs and one-off shifts. It is free to use.</p>
+    <a href="https://app.uksecurityjobs.co.uk/employer" class="btn" style="color:#ffffff;text-decoration:none;"><span style="color:#ffffff;text-decoration:none;">Go to Your Dashboard →</span></a>
+    <div class="notice"><strong>Right to Work:</strong> You remain legally responsible for checking right to work for every candidate before they start work.</div>
+  `);
+  return send(toEmail, 'Your company has been approved — UKSecurityJobs', html);
 }
 
 // ── 7. ADMIN — NEW SIA VERIFICATION REQUEST ──
@@ -567,6 +579,7 @@ module.exports = {
   sendApplicationUnsuccessful,
   sendNewApplicant,
   sendEmployerWelcome,
+  sendEmployerApproved,
   sendAdminSiaRequest,
   sendNudge24h,
   sendNudge72h,
