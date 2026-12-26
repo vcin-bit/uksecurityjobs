@@ -83,7 +83,7 @@ function Nav() {
             Help
           </a>
           <SignedIn>
-            {isEmployer && <a className="nav-link" href="/employer" style={{color:'#1a52a8',fontWeight:700}}>Employer Dashboard</a>}
+            {isEmployer && <a className="nav-link" href="/employer" style={{color:'#1a52a8',fontWeight:700}}><span className="nav-wide">Employer </span>Dashboard</a>}
             {!isEmployer && <a className="nav-link" href="/dashboard">My Profile</a>}
             <button className="nav-btn" onClick={() => signOut({ redirectUrl: '/' })}>Sign out</button>
           </SignedIn>
@@ -5614,7 +5614,7 @@ function ShiftsTab({ getToken }) {
   const inp   = {width:'100%',padding:'0.6rem 0.75rem',borderRadius:6,border:'1px solid #cbd5e1',fontSize:'0.9rem',fontFamily:'inherit',color:'#0b1222',background:'#fff',boxSizing:'border-box'};
   const lbl   = {fontSize:'0.82rem',fontWeight:700,color:'#475569',display:'block',marginBottom:'0.25rem'};
   const mb    = n => ({marginBottom:n});
-  const row2  = {display:'grid',gridTemplateColumns:'1fr 1fr',gap:'0.75rem'};
+  const row2  = {display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:'0.75rem'};
   const card  = {background:'#f8fafc',borderRadius:10,border:'1px solid #e2e8f0',padding:'1rem 1.25rem',marginBottom:'0.75rem'};
   const btnP  = {background:'#1a52a8',color:'#fff',fontWeight:700,fontSize:'0.9rem',padding:'0.7rem 1.5rem',borderRadius:8,border:'none',cursor:'pointer',fontFamily:'inherit'};
   const btnSm = {background:'#f1f5f9',color:'#475569',fontWeight:600,fontSize:'0.82rem',padding:'0.4rem 0.85rem',borderRadius:6,border:'1px solid #e2e8f0',cursor:'pointer',fontFamily:'inherit'};
@@ -6123,7 +6123,7 @@ function EmployerDashboard() {
                 <div className="dash-sub">Employer Dashboard · {jobs.filter(j=>j.status==='active').length} active job{jobs.filter(j=>j.status==='active').length!==1?'s':''}</div>
               </div>
             </div>
-            <div style={{display:'flex',gap:'0.75rem',alignItems:'center'}}>
+            <div style={{display:'flex',flexWrap:'wrap',gap:'0.75rem',alignItems:'center'}}>
               <LogoUpload currentUrl={employer.logo_url} getToken={getToken} onUploaded={url=>setEmployer({...employer,logo_url:url})}/>
               <button className="btn-next" onClick={() => { setEditJob(null); setShowPostJob(true); }}>+ Post a Job</button>
             </div>
@@ -6194,8 +6194,8 @@ function EmployerDashboard() {
                 return (
                   <div key={job.id} style={{background:'#f8fafc',borderRadius:'10px',border:`1px solid ${job.status==='paused'?'#fde68a':job.status==='ended'?'#e2e8f0':'#e2e8f0'}`,overflow:'hidden'}}>
                     <div style={{padding:'1rem 1.25rem'}}>
-                      <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:'1rem'}}>
-                        <div style={{flex:1}}>
+                      <div className="job-row">
+                        <div className="job-row-main">
                           <div style={{fontWeight:700,fontSize:'0.95rem',color:'#0b1222'}}>{job.title}</div>
                           <div style={{fontSize:'0.78rem',color:'#64748b',marginTop:'0.2rem'}}>
                             {job.location} · {job.employment_type} · {job.rate_from && `£${job.rate_from}${job.rate_to?'–£'+job.rate_to:''}/hr`}
@@ -6215,7 +6215,7 @@ function EmployerDashboard() {
                             )}
                           </div>
                         </div>
-                        <div style={{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:'0.4rem'}}>
+                        <div className="job-row-actions">
                           <button onClick={() => selectedJob===job.id ? setSelectedJob(null) : loadApplicants(job.id)}
                             style={{background:selectedJob===job.id?'#0b1222':'#eff6ff',color:selectedJob===job.id?'#fff':'#1a52a8',border:'none',borderRadius:'7px',padding:'0.4rem 0.875rem',fontSize:'0.78rem',fontWeight:700,cursor:'pointer'}}>
                             {selectedJob===job.id ? 'Hide' : `Applicants (${Array.isArray(job.job_applications)?job.job_applications[0]?.count||0:0})`}
