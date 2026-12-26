@@ -67,6 +67,11 @@ nav{position:sticky;top:0;z-index:200;background:rgba(249,250,251,0.96);backdrop
 .post-card-body h3{font-size:1rem;font-weight:700;color:var(--navy);letter-spacing:-0.01em;line-height:1.35;margin-bottom:0.6rem;}
 .post-card-body p{font-size:0.85rem;color:var(--body);line-height:1.7;flex:1;margin-bottom:1rem;}
 .post-card-meta{font-size:0.72rem;color:var(--mid);}
+.post-card>.post-tag,.post-card>.post-title,.post-card>p,.post-card>div:not(.post-card-img):not(.post-card-body){margin-left:1.5rem;margin-right:1.5rem;}
+.post-card>:first-child:not(.post-card-img){margin-top:1.5rem;}
+.post-tag{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--blue);margin-bottom:0.5rem;}
+.post-title{font-size:1rem;font-weight:700;color:var(--navy);line-height:1.35;margin-bottom:0.6rem;}
+.post-card>p{font-size:0.85rem;line-height:1.7;margin-bottom:1.5rem;}
 
 /* SIDEBAR CTA */
 .blog-layout{display:grid;grid-template-columns:1fr 300px;gap:3rem;align-items:start;margin-top:3rem;}
@@ -224,6 +229,26 @@ footer nav{background:transparent;border:none;height:auto;position:static;backdr
             </div>
             <h3 class="post-title">Martyn's Law: What Security Officers Need to Know</h3>
             <p>Expected to start in spring 2027. Who it covers, what the SIA published in December 2026, and what to do now.</p>
+          </a>
+          <a class="post-card" href="/blog/free-sia-licence">
+            <div class="post-tag">SIA Licensing</div>
+            <h3 class="post-title">How to Get Your SIA Licence for Free</h3>
+            <p>Four ways to get the training or the £204 licence fee paid for, and what to check before you sign up.</p>
+          </a>
+          <a class="post-card" href="/blog/how-to-become-a-security-guard">
+            <div class="post-tag">Career Guide</div>
+            <h3 class="post-title">How to Become a Security Guard</h3>
+            <p>No experience? What the job is like, the steps in order, what it costs and how to find your first job.</p>
+          </a>
+          <a class="post-card" href="/blog/sia-training-birmingham">
+            <div class="post-tag">SIA Licensing</div>
+            <h3 class="post-title">SIA Training in Birmingham</h3>
+            <p>Free courses in Birmingham and the West Midlands, how long training takes and what to ask.</p>
+          </a>
+          <a class="post-card" href="/blog/sia-licence-check-lost-badge">
+            <div class="post-tag">SIA Licensing</div>
+            <h3 class="post-title">Lost SIA Badge or Licence Not Found?</h3>
+            <p>How to replace a lost badge for £7, why your number changes and how to check your details.</p>
           </a>
           <a class="post-card" href="/blog/sia-training-london">
             <div class="post-tag">SIA Licensing</div>
@@ -406,7 +431,7 @@ footer nav{background:transparent;border:none;height:auto;position:static;backdr
   "@type":"FAQPage",
   "mainEntity":[
     {"@type":"Question","name":"What topics does the UKSecurityJobs blog cover?","acceptedAnswer":{"@type":"Answer","text":"The UKSecurityJobs blog covers SIA licensing, BS7858 vetting, security career progression, licence types, industry news, employer guides and recruitment best practice — all written from a practitioner's perspective by people who have worked in the UK licensed security industry."}},
-    {"@type":"Question","name":"How do I get an SIA licence in the UK?","acceptedAnswer":{"@type":"Answer","text":"To obtain an SIA licence you must complete an approved training course for your chosen licence type, pass the relevant assessments, and apply through the SIA online portal. Most courses take between 4 and 6 days. The licence is valid for 3 years. Training costs vary by provider and licence type."}},
+    {"@type":"Question","name":"How do I get an SIA licence in the UK?","acceptedAnswer":{"@type":"Answer","text":"To obtain an SIA licence you must complete an approved training course for your chosen licence type, pass the relevant assessments, and apply through the SIA online portal. Courses take from 3 to 7 days, plus first aid for some. The licence is valid for 3 years. Training costs vary by provider and licence type."}},
     {"@type":"Question","name":"What is the difference between a Door Supervisor and Security Guard licence?","acceptedAnswer":{"@type":"Answer","text":"A Door Supervisor licence permits work on licensed premises and allows physical intervention techniques. A Security Guard licence is for static guarding roles such as retail, corporate and construction sites, and does not permit work on licensed premises or physical intervention. Many employers prefer Door Supervisor licence holders as they are more versatile."}},
     {"@type":"Question","name":"How long does BS7858 vetting take?","acceptedAnswer":{"@type":"Answer","text":"BS7858 vetting typically takes between 2 and 6 weeks depending on how quickly employers and references respond. The most common cause of delays is incomplete employment history or missing reference contacts. A complete UKSecurityJobs profile significantly reduces this time because all the required information is already collected and verified."}},
     {"@type":"Question","name":"Is there a shortage of security officers in the UK?","acceptedAnswer":{"@type":"Answer","text":"Yes. The UK licensed security industry faces a significant shortage of experienced, qualified security professionals. Demand is growing across retail, corporate, events and residential sectors. Officers with multiple SIA licences, a clean record and a complete BS7858 profile are in particularly high demand."}}
@@ -422,7 +447,7 @@ footer nav{background:transparent;border:none;height:auto;position:static;backdr
     </div>
     <div class="faq-item">
       <button class="faq-q">How do I get an SIA licence in the UK?<span class="faq-icon">+</span></button>
-      <div class="faq-a">Complete an approved training course for your chosen licence type — <a href='/door-supervisor-jobs'>Door Supervisor</a>, <a href='/security-guard-jobs'>Security Guard</a>, <a href='/cctv-jobs'>CCTV Operator</a> or <a href='/close-protection-jobs'>Close Protection</a>. Pass the assessments and apply through the SIA online portal. Most courses take 4–6 days and licences are valid for 3 years.</div>
+      <div class="faq-a">Complete an approved training course for your chosen licence type — <a href='/door-supervisor-jobs'>Door Supervisor</a>, <a href='/security-guard-jobs'>Security Guard</a>, <a href='/cctv-jobs'>CCTV Operator</a> or <a href='/close-protection-jobs'>Close Protection</a>. Pass the assessments and apply through the SIA online portal. Courses take from 3 to 7 days and licences are valid for 3 years.</div>
     </div>
     <div class="faq-item">
       <button class="faq-q">What is the difference between a Door Supervisor and Security Guard licence?<span class="faq-icon">+</span></button>
