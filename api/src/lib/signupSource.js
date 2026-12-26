@@ -1,7 +1,7 @@
 // Counts where new officers heard about the site, as weekly totals only.
 // Nothing here is saved, or logged, against the officer.
 const SOURCES = new Set([
-  'google', 'facebook', 'linkedin', 'indeed', 'workmate',
+  'google', 'facebook', 'linkedin', 'youtube', 'indeed', 'workmate',
   'training_centre', 'employer', 'email', 'other',
 ]);
 

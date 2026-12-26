@@ -3793,7 +3793,7 @@ function Dashboard() {
 // ── AUTH PAGES ──
 // Where officers heard about us. Counted as weekly totals only, never against a person.
 const SIGNUP_SOURCES = [
-  ['google', 'Google search'], ['facebook', 'Facebook'], ['linkedin', 'LinkedIn'],
+  ['google', 'Google search'], ['facebook', 'Facebook'], ['linkedin', 'LinkedIn'], ['youtube', 'YouTube'],
   ['indeed', 'Indeed'], ['workmate', 'A workmate'], ['training_centre', 'My training centre'],
   ['employer', 'A security company'], ['email', 'An email'], ['other', 'Somewhere else'],
 ];
