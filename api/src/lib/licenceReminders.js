@@ -18,7 +18,7 @@
 // Called daily from the 09:00 UTC cron in server.js.
 
 const { supabase } = require('./supabase');
-const { baseTemplate, send, isOptedOut } = require('./email');
+const { baseTemplate, send, isOptedOut, escHtml } = require('./email');
 
 // ── Unsubscribe URL helper ────────────────────────────────────────────────────
 // email_optouts stores a per-email token; we use it as the unsubscribe key.
@@ -62,7 +62,7 @@ async function sendExpiryReminder({ toEmail, firstName, licenceType, expiryDate,
     body = `
       <h1>Your SIA licence expires soon</h1>
       <p>Hi ${safeName},</p>
-      <p>Your <strong>${licenceType}</strong> SIA licence expires on <strong>${expStr}</strong> — that is in approximately 60 days.</p>
+      <p>Your <strong>${escHtml(licenceType)}</strong> SIA licence expires on <strong>${expStr}</strong> — that is in approximately 60 days.</p>
       <p>Renew through the <a href="https://www.sia.homeoffice.gov.uk" style="color:#1a52a8;">SIA website</a> before it expires. Once renewed, add the new licence number to your UKSecurityJobs profile so employers can see your up-to-date status.</p>
       <a href="https://app.uksecurityjobs.co.uk/profile" class="btn">Update My Licence →</a>
       <hr class="divider"/>
@@ -74,7 +74,7 @@ async function sendExpiryReminder({ toEmail, firstName, licenceType, expiryDate,
     body = `
       <h1>30 days until your SIA licence expires</h1>
       <p>Hi ${safeName},</p>
-      <p>Your <strong>${licenceType}</strong> SIA licence expires on <strong>${expStr}</strong>. You have 30 days left.</p>
+      <p>Your <strong>${escHtml(licenceType)}</strong> SIA licence expires on <strong>${expStr}</strong>. You have 30 days left.</p>
       <p>If you have not already renewed, apply now through the <a href="https://www.sia.homeoffice.gov.uk" style="color:#1a52a8;">SIA website</a>. Once renewed, update your UKSecurityJobs profile with the new licence number.</p>
       <a href="https://app.uksecurityjobs.co.uk/profile" class="btn">Update My Licence →</a>
       <hr class="divider"/>
@@ -87,7 +87,7 @@ async function sendExpiryReminder({ toEmail, firstName, licenceType, expiryDate,
     body = `
       <h1>Your SIA licence has expired</h1>
       <p>Hi ${safeName},</p>
-      <p>Your <strong>${licenceType}</strong> SIA licence expired on <strong>${expStr}</strong>.</p>
+      <p>Your <strong>${escHtml(licenceType)}</strong> SIA licence expired on <strong>${expStr}</strong>.</p>
       <p>Until you add a valid, renewed licence to your profile, you will not be able to apply for security roles on UKSecurityJobs.</p>
       <p>Renew through the <a href="https://www.sia.homeoffice.gov.uk" style="color:#1a52a8;">SIA website</a>, then add your new licence number to your profile. Once our team verifies it, your profile will be live again.</p>
       <a href="https://app.uksecurityjobs.co.uk/profile" class="btn">Add My Renewed Licence →</a>

@@ -5,6 +5,16 @@ function escHtml(str) {
   return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+// Same as escHtml, but keeps the line breaks someone typed in a longer note.
+function escLines(str) {
+  return escHtml(str).replace(/\r\n|\r|\n/g, '<br>');
+}
+
+// Subject lines are plain text, so they are not HTML-escaped. Line breaks come out.
+function cleanSubject(str) {
+  return String(str || '').replace(/[\r\n]+/g, ' ').trim();
+}
+
 // Trim whitespace and HTML-escape a display name.  Returns null when input is
 // falsy so callers can do: safeName(firstName) || 'there'
 function safeName(str) {
@@ -62,7 +72,8 @@ p:last-child{margin-bottom:0;}
 // ── SEND HELPER ──
 // Click and open tracking are disabled globally — tracked links rewrite to
 // sendgrid.net which triggers spam filters until link branding is configured.
-async function send(to, subject, html) {
+async function send(to, rawSubject, html) {
+  const subject = cleanSubject(rawSubject);
   try {
     sgMail.setApiKey(process.env.SENDGRID_API_KEY);
     await sgMail.send({
@@ -85,7 +96,7 @@ async function sendSiaVerified({ toEmail, firstName, licenceType }) {
   const html = baseTemplate(`
     <h1>Your SIA Licence Has Been Verified</h1>
     <p>Hi ${safeName(firstName) || 'there'},</p>
-    <p>Your <strong>${licenceType}</strong> SIA licence has been verified by our team and your profile is now live to verified security employers on UKSecurityJobs.</p>
+    <p>Your <strong>${escHtml(licenceType)}</strong> SIA licence has been verified by our team and your profile is now live to verified security employers on UKSecurityJobs.</p>
     <p>You can now apply for any matching role on the platform with a single click — no more filling in application forms.</p>
     <a href="https://app.uksecurityjobs.co.uk/jobs" class="btn" style="color:#ffffff;text-decoration:none;"><span style="color:#ffffff;text-decoration:none;">View Security Jobs →</span></a>
     <hr class="divider"/>
@@ -102,9 +113,9 @@ async function sendApplicationConfirmation({ toEmail, firstName, jobTitle, compa
     <p>Hi ${safeName(firstName) || 'there'},</p>
     <p>Your application for the following role has been submitted successfully:</p>
     <div style="background:#f8fafc;border-radius:8px;padding:1rem;margin:1rem 0;">
-      <div class="detail-row"><span class="detail-label">Role</span><span class="detail-value">${jobTitle}</span></div>
-      <div class="detail-row"><span class="detail-label">Company</span><span class="detail-value">${companyName}</span></div>
-      <div class="detail-row"><span class="detail-label">Location</span><span class="detail-value">${location}</span></div>
+      <div class="detail-row"><span class="detail-label">Role</span><span class="detail-value">${escHtml(jobTitle)}</span></div>
+      <div class="detail-row"><span class="detail-label">Company</span><span class="detail-value">${escHtml(companyName)}</span></div>
+      <div class="detail-row"><span class="detail-label">Location</span><span class="detail-value">${escHtml(location)}</span></div>
     </div>
     <p>Your full profile — including employment history, licence details and references — has been shared with the employer. You will hear back if you are shortlisted.</p>
     <a href="https://app.uksecurityjobs.co.uk/dashboard" class="btn" style="color:#ffffff;text-decoration:none;"><span style="color:#ffffff;text-decoration:none;">View My Applications →</span></a>
@@ -122,13 +133,13 @@ async function sendInterviewScheduled({ toEmail, firstName, jobTitle, companyNam
     <p>Hi ${safeName(firstName) || 'there'},</p>
     <p>An interview has been arranged for your application:</p>
     <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:1rem;margin:1rem 0;">
-      <div class="detail-row"><span class="detail-label">Role</span><span class="detail-value">${jobTitle}</span></div>
-      <div class="detail-row"><span class="detail-label">Company</span><span class="detail-value">${companyName}</span></div>
+      <div class="detail-row"><span class="detail-label">Role</span><span class="detail-value">${escHtml(jobTitle)}</span></div>
+      <div class="detail-row"><span class="detail-label">Company</span><span class="detail-value">${escHtml(companyName)}</span></div>
       <div class="detail-row"><span class="detail-label">Date &amp; Time</span><span class="detail-value">${dateStr}</span></div>
-      <div class="detail-row"><span class="detail-label">Format</span><span class="detail-value">${formatLabel}</span></div>
-      ${interviewLocation ? `<div class="detail-row"><span class="detail-label">Location</span><span class="detail-value">${interviewLocation}</span></div>` : ''}
+      <div class="detail-row"><span class="detail-label">Format</span><span class="detail-value">${escHtml(formatLabel)}</span></div>
+      ${interviewLocation ? `<div class="detail-row"><span class="detail-label">Location</span><span class="detail-value">${escHtml(interviewLocation)}</span></div>` : ''}
     </div>
-    ${interviewNotes ? `<p style="font-size:0.88rem;color:#4a5568;background:#f8fafc;border-radius:8px;padding:1rem;border:1px solid #e2e8f0;"><strong>Notes from employer:</strong> ${interviewNotes}</p>` : ''}
+    ${interviewNotes ? `<p style="font-size:0.88rem;color:#4a5568;background:#f8fafc;border-radius:8px;padding:1rem;border:1px solid #e2e8f0;"><strong>Notes from employer:</strong> ${escLines(interviewNotes)}</p>` : ''}
     <p>Please bring the following documents to your interview:</p>
     <ul style="font-size:0.88rem;color:#4a5568;line-height:1.8;margin:0.5rem 0 1rem 1.25rem;">
       <li>Your SIA licence card</li>
@@ -146,7 +157,7 @@ async function sendShortlisted({ toEmail, firstName, jobTitle, companyName, prof
   const gapWarnings = profileGaps.length > 0
     ? `<div class="notice" style="border-left-color:#f59e0b;background:#fefce8;">
         <strong>Before your interview — items to prepare:</strong><br/>
-        ${profileGaps.map(g => `&bull; ${g}`).join('<br/>')}
+        ${profileGaps.map(g => `&bull; ${escHtml(g)}`).join('<br/>')}
       </div>` : '';
 
   const licenceNote = licencePending
@@ -158,7 +169,7 @@ async function sendShortlisted({ toEmail, firstName, jobTitle, companyName, prof
   const html = baseTemplate(`
     <h1>You have been shortlisted</h1>
     <p>Hi ${safeName(firstName) || 'there'},</p>
-    <p>Good news — <strong>${companyName}</strong> has shortlisted you for <strong>${jobTitle}</strong>.</p>
+    <p>Good news — <strong>${escHtml(companyName)}</strong> has shortlisted you for <strong>${escHtml(jobTitle)}</strong>.</p>
     <p>They will be in touch shortly to arrange an interview. When they do, you will receive time slot options by email — select your preferred time immediately. Do not leave it.</p>
 
     <div style="background:#f8fafc;border-radius:8px;padding:1rem 1.25rem;margin:1.25rem 0;font-size:14px;color:#334155;line-height:1.75;">
@@ -185,7 +196,7 @@ async function sendApplicationUnsuccessful({ toEmail, firstName, jobTitle, compa
   const html = baseTemplate(`
     <h1>Application Update</h1>
     <p>Hi ${safeName(firstName) || 'there'},</p>
-    <p>Thank you for applying for <strong>${jobTitle}</strong> at <strong>${companyName}</strong>.</p>
+    <p>Thank you for applying for <strong>${escHtml(jobTitle)}</strong> at <strong>${escHtml(companyName)}</strong>.</p>
     <p>On this occasion your application has not been taken forward. This is not a reflection of your suitability for security work — employers have specific requirements for each role and it is often simply a question of availability, location or experience.</p>
     <p>Your profile remains live and active. New security vacancies are added regularly — keep your availability status up to date and you will continue to be matched with suitable roles.</p>
     <a href="https://app.uksecurityjobs.co.uk/jobs" class="btn" style="color:#ffffff;text-decoration:none;"><span style="color:#ffffff;text-decoration:none;">Browse Current Vacancies →</span></a>
@@ -198,7 +209,7 @@ async function sendNewApplicant({ toEmail, companyName, jobTitle, candidateFirst
   const html = baseTemplate(`
     <h1>New Application Received</h1>
     <p>Hi ${safeName(companyName) || 'there'},</p>
-    <p>A new application has been received for <strong>${jobTitle}</strong>.</p>
+    <p>A new application has been received for <strong>${escHtml(jobTitle)}</strong>.</p>
     <p>We have checked the candidate's SIA licence on the public SIA register. Open the application to see their profile.</p>
     <a href="https://app.uksecurityjobs.co.uk/employer" class="btn" style="color:#ffffff;text-decoration:none;"><span style="color:#ffffff;text-decoration:none;">View Application →</span></a>
     <div class="notice"><strong>Right to Work reminder:</strong> You must verify original right to work documents before this candidate starts work. UKSecurityJobs candidate declarations do not constitute a statutory right to work check.</div>
@@ -238,8 +249,8 @@ async function sendAdminSiaRequest({ candidateName, licences }) {
   const licenceRows = licences.map((l, i) => {
     const label = licences.length > 1 ? `Licence ${i + 1}` : 'Licence';
     return `
-      <div class="detail-row"><span class="detail-label">${label} Type</span><span class="detail-value">${l.type}</span></div>
-      <div class="detail-row"><span class="detail-label">${label} Number</span><span class="detail-value">${l.number}</span></div>
+      <div class="detail-row"><span class="detail-label">${label} Type</span><span class="detail-value">${escHtml(l.type)}</span></div>
+      <div class="detail-row"><span class="detail-label">${label} Number</span><span class="detail-value">${escHtml(l.number)}</span></div>
       <div class="detail-row"><span class="detail-label">${label} Expiry</span><span class="detail-value">${escHtml(String(l.expiry || 'Not given'))}</span></div>`;
   }).join('');
   const html = baseTemplate(`
@@ -260,7 +271,7 @@ async function sendNudge24h({ toEmail, firstName, blocking, badge }) {
 
   if (blocking.length > 0) {
     // Case A: candidate cannot apply yet
-    const list = blocking.map(m => `<li style="margin-bottom:0.35rem;">${m}</li>`).join('');
+    const list = blocking.map(m => `<li style="margin-bottom:0.35rem;">${escHtml(m)}</li>`).join('');
     subject = 'Finish your profile to start applying — UKSecurityJobs';
     content = `
       <h1>You're almost ready to apply, ${safeName(firstName) || 'there'}</h1>
@@ -274,7 +285,7 @@ async function sendNudge24h({ toEmail, firstName, blocking, badge }) {
     `;
   } else {
     // Case B: candidate can apply, badge sections remaining
-    const list = badge.map(m => `<li style="margin-bottom:0.35rem;">${m}</li>`).join('');
+    const list = badge.map(m => `<li style="margin-bottom:0.35rem;">${escHtml(m)}</li>`).join('');
     subject = 'You can apply now — complete your profile to earn your badge';
     content = `
       <h1>You can apply now, ${safeName(firstName) || 'there'}</h1>
@@ -298,7 +309,7 @@ async function sendNudge72h({ toEmail, firstName, blocking, badge }) {
 
   if (blocking.length > 0) {
     // Case A: candidate cannot apply yet
-    const list = blocking.map(m => `<li style="margin-bottom:0.35rem;">${m}</li>`).join('');
+    const list = blocking.map(m => `<li style="margin-bottom:0.35rem;">${escHtml(m)}</li>`).join('');
     subject = 'New roles available — your profile needs attention';
     content = `
       <h1>New roles are live, ${safeName(firstName) || 'there'}</h1>
@@ -311,7 +322,7 @@ async function sendNudge72h({ toEmail, firstName, blocking, badge }) {
     `;
   } else {
     // Case B: candidate can apply, badge sections remaining
-    const list = badge.map(m => `<li style="margin-bottom:0.35rem;">${m}</li>`).join('');
+    const list = badge.map(m => `<li style="margin-bottom:0.35rem;">${escHtml(m)}</li>`).join('');
     subject = 'New roles available — add your history to earn the BS7858 badge';
     content = `
       <h1>New roles are live and you can apply, ${safeName(firstName) || 'there'}</h1>
@@ -489,7 +500,7 @@ async function sendShiftAlert({
       <div class="detail-row"><span class="detail-label">Licence</span><span class="detail-value">${licenceStr}</span></div>
       ${distRow}
     </div>
-    ${notes ? `<p><strong>About this shift:</strong> ${escHtml(notes).replace(/\n/g, '<br>')}</p>` : ''}
+    ${notes ? `<p><strong>About this shift:</strong> ${escLines(notes)}</p>` : ''}
     <a href="${respondUrl}" class="btn" style="color:#ffffff;text-decoration:none;"><span style="color:#ffffff;text-decoration:none;">See the shift →</span></a>
     <div class="notice">Have your passport or share code ready. The company will check it before you start.</div>
     <hr class="divider"/>
@@ -543,8 +554,8 @@ async function sendShiftBooked({
   const mapsUrl      = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(siteAddress)}`;
 
   const siteNameRow     = siteName           ? `<div class="detail-row"><span class="detail-label">Site name</span><span class="detail-value">${escHtml(siteName)}</span></div>` : '';
-  const escalationRow   = escalationContacts ? `<div class="detail-row"><span class="detail-label">Escalation</span><span class="detail-value">${escHtml(escalationContacts)}</span></div>` : '';
-  const tasksRow        = siteTasks          ? `<div class="detail-row"><span class="detail-label">Tasks</span><span class="detail-value">${escHtml(siteTasks)}</span></div>` : '';
+  const escalationRow   = escalationContacts ? `<div class="detail-row"><span class="detail-label">Escalation</span><span class="detail-value">${escLines(escalationContacts)}</span></div>` : '';
+  const tasksRow        = siteTasks          ? `<div class="detail-row"><span class="detail-label">Tasks</span><span class="detail-value">${escLines(siteTasks)}</span></div>` : '';
 
   const html = baseTemplate(`
     <h1>You're booked</h1>
@@ -563,7 +574,7 @@ async function sendShiftBooked({
     <div class="notice">Bring your SIA badge, and your passport or share code if the company hasn't checked it yet.</div>
   `);
 
-  return send(toEmail, `You're booked: ${escHtml(siteTown)}, ${shiftDay} ${startTime}–${endTime}`, html);
+  return send(toEmail, `You're booked: ${siteTown}, ${shiftDay} ${startTime}–${endTime}`, html);
 }
 
 module.exports = {
@@ -571,6 +582,8 @@ module.exports = {
   isOptedOut,
   send,
   escHtml,
+  escLines,
+  cleanSubject,
   safeName,
   sendSiaVerified,
   sendApplicationConfirmation,

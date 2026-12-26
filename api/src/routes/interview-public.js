@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { supabase } = require('../lib/supabase');
+const { escHtml, escLines, cleanSubject } = require('../lib/email');
 
 // GET /api/employers/confirm-slot/:slotId — token-gated, no user session
 router.get('/confirm-slot/:slotId', async (req, res) => {
@@ -53,7 +54,7 @@ router.get('/confirm-slot/:slotId', async (req, res) => {
       await sgMail.send({
         from: { email: 'admin@uksecurityjobs.co.uk', name: 'UKSecurityJobs' },
         to: candidateEmail,
-        subject: `Interview Confirmed — ${jobTitle}`,
+        subject: cleanSubject(`Interview Confirmed — ${jobTitle}`),
         html: `<!DOCTYPE html><html><body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:#f9fafb;margin:0;padding:0;">
 <div style="max-width:600px;margin:0 auto;padding:2rem 1rem;">
   <div style="text-align:center;padding:1.25rem 0 1rem;">
@@ -65,27 +66,27 @@ router.get('/confirm-slot/:slotId', async (req, res) => {
     <div style="background:#dcfce7;border-radius:8px;padding:1rem;text-align:center;margin-bottom:1.5rem;">
       <div style="font-size:1.1rem;font-weight:800;color:#15803d;">Interview Confirmed</div>
     </div>
-    <h1 style="font-size:1.1rem;font-weight:800;color:#0b1222;margin:0 0 1.25rem;">${firstName}, your interview is confirmed.</h1>
+    <h1 style="font-size:1.1rem;font-weight:800;color:#0b1222;margin:0 0 1.25rem;">${escHtml(firstName)}, your interview is confirmed.</h1>
     <table style="width:100%;border-collapse:collapse;font-size:0.9rem;margin-bottom:1.5rem;">
-      <tr><td style="padding:8px 0;color:#64748b;width:120px;">Role</td><td style="padding:8px 0;font-weight:700;color:#0b1222;">${jobTitle}</td></tr>
-      <tr><td style="padding:8px 0;color:#64748b;">Company</td><td style="padding:8px 0;font-weight:600;color:#0b1222;">${companyName}</td></tr>
+      <tr><td style="padding:8px 0;color:#64748b;width:120px;">Role</td><td style="padding:8px 0;font-weight:700;color:#0b1222;">${escHtml(jobTitle)}</td></tr>
+      <tr><td style="padding:8px 0;color:#64748b;">Company</td><td style="padding:8px 0;font-weight:600;color:#0b1222;">${escHtml(companyName)}</td></tr>
       <tr><td style="padding:8px 0;color:#64748b;">Date</td><td style="padding:8px 0;font-weight:600;color:#0b1222;">${dateLabel}</td></tr>
       <tr><td style="padding:8px 0;color:#64748b;">Time</td><td style="padding:8px 0;font-weight:600;color:#0b1222;">${timeLabel}</td></tr>
       <tr><td style="padding:8px 0;color:#64748b;">Format</td><td style="padding:8px 0;font-weight:600;color:#0b1222;">${slot.format === 'video' ? 'Video call' : slot.format === 'phone' ? 'Phone call' : 'In person'}</td></tr>
-      ${slot.location ? `<tr><td style="padding:8px 0;color:#64748b;">Location</td><td style="padding:8px 0;font-weight:600;color:#0b1222;">${slot.location}</td></tr>` : ''}
+      ${slot.location ? `<tr><td style="padding:8px 0;color:#64748b;">Location</td><td style="padding:8px 0;font-weight:600;color:#0b1222;">${escHtml(slot.location)}</td></tr>` : ''}
     </table>
 
     <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:1rem 1.25rem;margin-bottom:1.25rem;">
       <div style="font-weight:700;font-size:0.88rem;color:#0369a1;margin-bottom:0.5rem;">Your interviewer contact details</div>
       <div style="font-size:0.88rem;color:#0369a1;line-height:1.75;">
-        <strong>${slot.interviewer_name}</strong><br/>
-        ${slot.interviewer_phone}<br/>
-        ${slot.interviewer_email ? slot.interviewer_email + '<br/>' : ''}
+        <strong>${escHtml(slot.interviewer_name)}</strong><br/>
+        ${escHtml(slot.interviewer_phone)}<br/>
+        ${slot.interviewer_email ? escHtml(slot.interviewer_email) + '<br/>' : ''}
         <em style="font-size:0.82rem;">Only contact your interviewer if there is a genuine emergency. Do not use this to renegotiate the time.</em>
       </div>
     </div>
 
-    ${slot.notes_for_candidate ? `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:1rem 1.25rem;margin-bottom:1.25rem;font-size:0.88rem;color:#475569;">${slot.notes_for_candidate}</div>` : ''}
+    ${slot.notes_for_candidate ? `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:1rem 1.25rem;margin-bottom:1.25rem;font-size:0.88rem;color:#475569;">${escLines(slot.notes_for_candidate)}</div>` : ''}
 
     <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:1rem 1.25rem;margin-bottom:1.25rem;font-size:0.85rem;color:#7f1d1d;line-height:1.75;">
       <strong>Professional conduct reminder:</strong><br/>
@@ -110,8 +111,8 @@ router.get('/confirm-slot/:slotId', async (req, res) => {
       await sgMail.send({
         from: { email: 'admin@uksecurityjobs.co.uk', name: 'UKSecurityJobs' },
         to: empData.contact_email,
-        subject: `Interview Confirmed — ${jobTitle}`,
-        html: `<p style="font-family:sans-serif;font-size:15px;color:#0b1222;">${firstName} has confirmed their interview for <strong>${jobTitle}</strong> on <strong>${dateLabel} at ${timeLabel}</strong>.</p>
+        subject: cleanSubject(`Interview Confirmed — ${jobTitle}`),
+        html: `<p style="font-family:sans-serif;font-size:15px;color:#0b1222;">${escHtml(firstName)} has confirmed their interview for <strong>${escHtml(jobTitle)}</strong> on <strong>${dateLabel} at ${timeLabel}</strong>.</p>
         <p style="font-family:sans-serif;font-size:14px;color:#64748b;">Log in to your <a href="https://app.uksecurityjobs.co.uk/employer">employer dashboard</a> to view their vetting summary before the interview.</p>`
       }).catch(() => {});
     }

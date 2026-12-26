@@ -20,6 +20,7 @@ const { requireAuth } = require('./middleware/auth');
 const { requireAdmin } = require('./middleware/admin');
 const { requireTalentPoolEmployer } = require('./middleware/requireTalentPoolEmployer');
 const { supabase } = require('./lib/supabase');
+const { escHtml, cleanSubject } = require('./lib/email');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -66,7 +67,7 @@ app.post('/api/contact', async (req, res) => {
       from: { email: 'admin@uksecurityjobs.co.uk', name: 'UKSecurityJobs' },
       to: 'admin@uksecurityjobs.co.uk',
       replyTo: fromEmail,
-      subject: `Contact Form — ${escapeHtml(subject || 'General Enquiry')}`,
+      subject: cleanSubject(`Contact Form — ${subject || 'General Enquiry'}`),
       html: `<p><strong>From:</strong> ${escapeHtml(name)} (${escapeHtml(fromEmail)})</p><p><strong>Type:</strong> ${escapeHtml(type || 'Not specified')}</p><p><strong>Subject:</strong> ${escapeHtml(subject || 'Not specified')}</p><p><strong>Message:</strong></p><p>${escapeHtml(message).replace(/\n/g,'<br>')}</p>`
     });
     res.json({ success: true });
@@ -118,7 +119,7 @@ app.post('/api/waitlist', async (req, res) => {
     </a>
   </div>
   <div style="background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:2rem;">
-    <h1 style="font-size:1.25rem;font-weight:800;color:#0b1222;margin:0 0 0.75rem;">You're on the list, ${first_name}.</h1>
+    <h1 style="font-size:1.25rem;font-weight:800;color:#0b1222;margin:0 0 0.75rem;">You're on the list, ${escHtml(first_name)}.</h1>
     <p style="font-size:0.92rem;color:#4a5568;line-height:1.75;margin:0 0 1rem;">
       When UKSecurityJobs launches, you'll be among the first to know. We'll verify your SIA licence before launch so you're ready to apply from day one — no delays.
     </p>
