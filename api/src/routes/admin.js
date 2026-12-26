@@ -406,7 +406,7 @@ router.post('/waitlist/launch-email', async (req, res) => {
 
     <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:1rem 1.25rem;margin:0 0 1.5rem;font-size:0.88rem;color:#334155;line-height:1.75;">
       <strong style="color:#0b1222;display:block;margin-bottom:0.4rem;">A note on your data:</strong>
-      The information this industry runs on is sensitive &mdash; licence details, employment and address history, right-to-work status. We built this platform with that in mind from day one. Your data is encrypted, stored on EU-based servers, never sold, and never shared without your explicit consent, in full compliance with UK GDPR. We&rsquo;re registered with the ICO and pursuing Cyber Essentials certification.
+      The information this industry runs on is sensitive &mdash; licence details, employment and address history, right-to-work status. We built this platform with that in mind from day one. Your data is encrypted, stored on EU-based servers, never sold, and never shared without your explicit consent, in full compliance with UK GDPR. We&rsquo;re registered with the ICO.
     </div>
 
     <p style="font-size:0.88rem;color:#64748b;line-height:1.75;margin:1.25rem 0 0;">
