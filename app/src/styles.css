@@ -296,3 +296,8 @@ input[type="checkbox"]{-webkit-appearance:checkbox;appearance:checkbox;}
   .nav-btn,.nav-btn-link{padding:0.45rem 0.7rem;white-space:nowrap;}
 }
 @media(max-width:389px){.nav-link-secondary{display:none!important;}}
+/* Job listings: list beside the side column on wide screens, one column on phones */
+.jobs-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:2rem;max-width:1100px;margin:0 auto;padding:2rem 1.5rem;align-items:start;}
+.job-card-body{flex:1;min-width:0;}
+@media(max-width:800px){.jobs-layout{grid-template-columns:minmax(0,1fr);padding:1.25rem 1rem;}}
+@media(max-width:560px){.job-card-body{flex-basis:100%;}}

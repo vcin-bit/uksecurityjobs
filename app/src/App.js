@@ -6862,7 +6862,7 @@ function JobListingsPage() {
         </div>
       </div>
 
-      <div style={{maxWidth:'1100px',margin:'0 auto',padding:'2rem 1.5rem',display:'grid',gridTemplateColumns:'1fr 300px',gap:'2rem',alignItems:'start'}}>
+      <div className="jobs-layout">
 
         {/* Main column */}
         <div>
@@ -6900,7 +6900,7 @@ function JobListingsPage() {
               {filtered.map(job => (
                 <div key={job.id} style={{background:'#fff',borderRadius:'12px',padding:'1.5rem',border:'1px solid #e2e8f0',boxShadow:'0 1px 3px rgba(0,0,0,0.04)'}}>
                   <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:'1rem',flexWrap:'wrap'}}>
-                    <div style={{flex:1}}>
+                    <div className="job-card-body">
                       <div style={{display:'flex',alignItems:'flex-start',gap:'0.75rem',marginBottom:'0.5rem'}}>
                         {canApplyNow && job.employers?.logo_url && <img src={job.employers.logo_url} alt={job.company_name} style={{width:'44px',height:'44px',borderRadius:'8px',objectFit:'contain',border:'1px solid #e2e8f0',background:'#f8fafc',padding:'3px',flexShrink:0}}/>}
                         <div>
