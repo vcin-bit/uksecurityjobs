@@ -639,7 +639,7 @@ function toggle(btn) {{
 }})();
 </script>
 
-<script src="/footer-extras.js" defer></script>
+<script src="/footer-extras.js?v=2" defer></script>
 </body>
 </html>'''
 
