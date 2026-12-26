@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { supabase, getClientForUser } = require('../lib/supabase');
 const sgMail = require('@sendgrid/mail');
+const { escHtml, escLines, cleanSubject } = require('../lib/email');
 
 const MESSAGE_TYPES = ['general','request_info','schedule_update','offer','outcome','shortlist_prep'];
 
@@ -109,11 +110,11 @@ router.post('/:applicationId', async (req, res) => {
         await sgMail.send({
           from: { email: 'admin@uksecurityjobs.co.uk', name: 'UKSecurityJobs' },
           to: candidateEmail,
-          subject: `Message from ${companyName} — ${jobTitle}`,
+          subject: cleanSubject(`Message from ${companyName} — ${jobTitle}`),
           html: `<div style="font-family:sans-serif;max-width:560px;margin:0 auto;padding:2rem 1rem;">
-            <p style="font-size:15px;color:#0b1222;">Hi ${firstName},</p>
-            <p style="font-size:15px;color:#4a5568;line-height:1.7;">${companyName} has sent you a message regarding your application for <strong>${jobTitle}</strong>.</p>
-            <div style="background:#f8fafc;border-left:4px solid #1a52a8;padding:1rem 1.25rem;margin:1.25rem 0;font-size:14px;color:#334155;line-height:1.7;">${content.trim()}</div>
+            <p style="font-size:15px;color:#0b1222;">Hi ${escHtml(firstName)},</p>
+            <p style="font-size:15px;color:#4a5568;line-height:1.7;">${escHtml(companyName)} has sent you a message regarding your application for <strong>${escHtml(jobTitle)}</strong>.</p>
+            <div style="background:#f8fafc;border-left:4px solid #1a52a8;padding:1rem 1.25rem;margin:1.25rem 0;font-size:14px;color:#334155;line-height:1.7;">${escLines(content.trim())}</div>
             <p style="font-size:13px;color:#64748b;">Log in to reply: <a href="https://app.uksecurityjobs.co.uk/dashboard" style="color:#1a52a8;">app.uksecurityjobs.co.uk</a></p>
             <p style="font-size:11px;color:#94a3b8;margin-top:1.5rem;">All messages on UKSecurityJobs are monitored for professional conduct. Unprofessional language or harassment will result in account suspension.</p>
           </div>`
@@ -131,10 +132,10 @@ router.post('/:applicationId', async (req, res) => {
         await sgMail.send({
           from: { email: 'admin@uksecurityjobs.co.uk', name: 'UKSecurityJobs' },
           to: empEmail,
-          subject: `Message from ${candidateName} — ${jobTitle}`,
+          subject: cleanSubject(`Message from ${candidateName} — ${jobTitle}`),
           html: `<div style="font-family:sans-serif;max-width:560px;margin:0 auto;padding:2rem 1rem;">
-            <p style="font-size:15px;color:#0b1222;">Message from <strong>${candidateName}</strong> regarding <strong>${jobTitle}</strong>:</p>
-            <div style="background:#f8fafc;border-left:4px solid #1a52a8;padding:1rem 1.25rem;margin:1.25rem 0;font-size:14px;color:#334155;line-height:1.7;">${content.trim()}</div>
+            <p style="font-size:15px;color:#0b1222;">Message from <strong>${escHtml(candidateName)}</strong> regarding <strong>${escHtml(jobTitle)}</strong>:</p>
+            <div style="background:#f8fafc;border-left:4px solid #1a52a8;padding:1rem 1.25rem;margin:1.25rem 0;font-size:14px;color:#334155;line-height:1.7;">${escLines(content.trim())}</div>
             ${flagged ? '<p style="font-size:12px;color:#dc2626;background:#fef2f2;padding:0.75rem;border-radius:6px;">This message has been flagged for review by our moderation team.</p>' : ''}
             <p style="font-size:13px;color:#64748b;">Log in to reply: <a href="https://app.uksecurityjobs.co.uk/employer" style="color:#1a52a8;">app.uksecurityjobs.co.uk/employer</a></p>
           </div>`

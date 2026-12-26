@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { supabase, auditLog } = require('../lib/supabase');
 const email = require('../lib/email');
+const { escHtml, escLines, cleanSubject } = email;
 const adminNotify = require('../lib/adminNotify');
 const { requireVerifiedEmployer } = require('../middleware/employer');
 const { canApply } = require('./candidates');
@@ -612,7 +613,7 @@ router.post('/jobs/:jobId/interview-slots', requireVerifiedEmployer, async (req,
         await sgMail.send({
           from: { email: 'admin@uksecurityjobs.co.uk', name: 'UKSecurityJobs' },
           to: candidateEmail,
-          subject: `Interview Invitation — ${job.title} at ${employer?.company_name || 'Employer'}`,
+          subject: cleanSubject(`Interview Invitation — ${job.title} at ${employer?.company_name || 'Employer'}`),
           html: `<!DOCTYPE html><html><body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:#f9fafb;margin:0;padding:0;">
 <div style="max-width:600px;margin:0 auto;padding:2rem 1rem;">
   <div style="text-align:center;padding:1.25rem 0 1rem;">
@@ -621,9 +622,9 @@ router.post('/jobs/:jobId/interview-slots', requireVerifiedEmployer, async (req,
     </a>
   </div>
   <div style="background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:2rem;">
-    <h1 style="font-size:1.2rem;font-weight:800;color:#0b1222;margin:0 0 0.5rem;">Interview Invitation, ${firstName}</h1>
+    <h1 style="font-size:1.2rem;font-weight:800;color:#0b1222;margin:0 0 0.5rem;">Interview Invitation, ${escHtml(firstName)}</h1>
     <p style="font-size:0.92rem;color:#4a5568;margin:0 0 1.5rem;line-height:1.75;">
-      <strong>${employer?.company_name || 'The employer'}</strong> would like to invite you to interview for the role of <strong>${job.title}</strong>. Please select one of the available times below.
+      <strong>${escHtml(employer?.company_name || 'The employer')}</strong> would like to invite you to interview for the role of <strong>${escHtml(job.title)}</strong>. Please select one of the available times below.
     </p>
 
     <div style="background:#fef9c3;border:1px solid #fde047;border-radius:8px;padding:1rem 1.25rem;margin-bottom:1.5rem;font-size:0.85rem;color:#854d0e;line-height:1.75;">
@@ -636,8 +637,8 @@ router.post('/jobs/:jobId/interview-slots', requireVerifiedEmployer, async (req,
 
     <div style="margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid #e2e8f0;">
       <p style="font-size:0.85rem;color:#4a5568;margin:0 0 0.5rem;"><strong>Format:</strong> ${format === 'video' ? 'Video call' : format === 'phone' ? 'Phone call' : 'In person'}</p>
-      ${location ? `<p style="font-size:0.85rem;color:#4a5568;margin:0 0 0.5rem;"><strong>Location / Link:</strong> ${location}</p>` : ''}
-      ${notes_for_candidate ? `<p style="font-size:0.85rem;color:#4a5568;margin:0 0 0.5rem;"><strong>Notes:</strong> ${notes_for_candidate}</p>` : ''}
+      ${location ? `<p style="font-size:0.85rem;color:#4a5568;margin:0 0 0.5rem;"><strong>Location / Link:</strong> ${escHtml(location)}</p>` : ''}
+      ${notes_for_candidate ? `<p style="font-size:0.85rem;color:#4a5568;margin:0 0 0.5rem;"><strong>Notes:</strong> ${escLines(notes_for_candidate)}</p>` : ''}
     </div>
 
     <div style="margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid #e2e8f0;">
@@ -707,7 +708,7 @@ router.post('/applications/:id/no-show', requireVerifiedEmployer, async (req, re
   <div style="background:#fff;border-radius:12px;border:1px solid #fecaca;padding:2rem;">
     <h1 style="font-size:1.1rem;font-weight:800;color:#dc2626;margin:0 0 1rem;">${suspended ? 'Account Suspended' : 'No-Show Recorded'}</h1>
     <p style="font-size:0.92rem;color:#4a5568;line-height:1.8;margin:0 0 1rem;">
-      ${firstName}, a no-show has been recorded against your profile for your interview for <strong>${app.jobs?.title}</strong>.
+      ${escHtml(firstName)}, a no-show has been recorded against your profile for your interview for <strong>${escHtml(app.jobs?.title)}</strong>.
     </p>
     ${suspended
       ? `<p style="font-size:0.92rem;color:#dc2626;line-height:1.8;margin:0 0 1rem;font-weight:700;">This is your second no-show. Your account has been suspended. To appeal, contact admin@uksecurityjobs.co.uk.</p>`

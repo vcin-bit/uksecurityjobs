@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const email = require('../lib/email');
+const { escHtml } = email;
 const { supabase, decrypt, auditLog } = require('../lib/supabase');
 const { refreshBadge } = require('./candidates');
 
@@ -376,7 +377,7 @@ router.post('/waitlist/launch-email', async (req, res) => {
 
   <div style="background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:2rem;">
 
-    <h1 style="font-size:1.2rem;font-weight:800;color:#0b1222;margin:0 0 1.25rem;">Hi ${person.first_name},</h1>
+    <h1 style="font-size:1.2rem;font-weight:800;color:#0b1222;margin:0 0 1.25rem;">Hi ${escHtml(person.first_name)},</h1>
 
     <p style="font-size:0.95rem;color:#4a5568;line-height:1.85;margin:0 0 1rem;">
       When you registered your interest in UKSecurityJobs, the platform wasn&rsquo;t open yet. It is now &mdash; and because you signed up early, you&rsquo;re among the first who can create a full profile.
