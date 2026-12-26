@@ -1,7 +1,8 @@
 /* ============================================================
    UKSecurityJobs — shared cookie consent
    Single source of truth. Include on every public page with:
-     <script src="/footer-extras.js" defer></script>
+     <script src="/footer-extras.js?v=2" defer></script>
+   Browsers may keep this file for a month: raise the number on every page when it changes.
    Do NOT include on admin.html or sign-in pages.
 
    - Injects the consent banner and its styles.
@@ -146,11 +147,16 @@
       footerBlock.appendChild(link);
     }
 
-    // Carry a link's utm_source tag on to the app's sign-up links, so sign-ups can be
-    // counted in totals. Nothing is stored on the visitor's device.
+    // Carry a link's utm_source tag on to the app's sign-up links, and through our own
+    // pages on the way there, so sign-ups can be counted in totals. Nothing is stored on
+    // the visitor's device.
     var tag = new URLSearchParams(window.location.search).get('utm_source');
     if (tag && /^[a-z_]{1,30}$/.test(tag)) {
-      document.querySelectorAll('a[href^="https://app.uksecurityjobs.co.uk/sign-up"]').forEach(function (a) {
+      document.querySelectorAll('a[href]').forEach(function (a) {
+        var ourPage = a.host === window.location.host && a.protocol === window.location.protocol
+          && a.pathname !== window.location.pathname;
+        var signUp = a.host === 'app.uksecurityjobs.co.uk' && a.pathname === '/sign-up';
+        if (!ourPage && !signUp) return;
         var url = new URL(a.href);
         if (!url.searchParams.has('utm_source')) {
           url.searchParams.set('utm_source', tag);

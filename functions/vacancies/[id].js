@@ -273,7 +273,7 @@ footer{background:#0b1222;padding:2.5rem 2rem;margin-top:1rem;}
     </div>
   </div>
 </footer>
-<script src="/footer-extras.js" defer></script>
+<script src="/footer-extras.js?v=2" defer></script>
 </body>
 </html>`;
 }
